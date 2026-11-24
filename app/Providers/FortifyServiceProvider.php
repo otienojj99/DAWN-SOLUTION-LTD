@@ -44,6 +44,7 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::loginView(fn () => \Inertia\Inertia::render('auth/login'));
     }
 
     /**
@@ -77,11 +78,30 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
-
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $key = strtolower((string) $request->input('email')) . '|' . $request->ip();
+            return Limit::perMinute(5)->by($key)->response(function () {
+                return response()->json([
+                    'message' => 'Too many login attempts. Please try again in a minute.',
+                ], 429);
+            });
+        });
 
-            return Limit::perMinute(5)->by($throttleKey);
+        // Per email globally — protects one account from a distributed attack
+        RateLimiter::for('login-global', function (Request $request) {
+            $email = strtolower((string) $request->input('email'));
+            if ($email === '') {
+                return Limit::none();
+            }
+            return Limit::perHour(20)->by($email)->response(function () {
+                return response()->json([
+                    'message' => 'This account has had too many login attempts. Please try again later or reset your password.',
+                ], 429);
+            });
+        });
+
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
 
     }

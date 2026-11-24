@@ -116,6 +116,8 @@ return [
 
     'limiters' => [
         'login' => 'login',
+        'login-global' => 'login-global',
+        'two-factor' => 'two-factor',
     ],
 
     /*

@@ -28,21 +28,15 @@ const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children, initialCart }: { children: ReactNode; initialCart?: ServerCart | null }) {
     const [pageCart, setPageCart] = useState<ServerCart | null>(initialCart ?? null);
 
-    // Start from server cart if present, else from localStorage
     const [lines, setLines] = useState<CartLine[]>(() => {
-        if (pageCart) return serverCartToLines(pageCart);
-        if (typeof window === 'undefined') return [];
-        try {
-            return sanitizeLines(JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) ?? '[]'));
-        } catch {
-            return [];
-        }
+        return serverCartToLines(pageCart);
     });
 
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [pulse, setPulse] = useState(0);
     const [lastAdded, setLastAdded] = useState<CartContextValue['lastAdded']>(null);
     const [busy, setBusy] = useState(false);
+    const [hydrated, setHydrated] = useState(false);
     const announcementId = useRef(0);
     const migratedRef = useRef(false);
 
@@ -62,27 +56,38 @@ export function CartProvider({ children, initialCart }: { children: ReactNode; i
         };
     }, []);
 
-    // Sync from Inertia when the cart prop changes (navigation, login)
+    // Restore local data after mount if the server doesn't have a populated cart.
     useEffect(() => {
-        if (pageCart) {
-            setLines(serverCartToLines(pageCart));
+        if (!initialCart?.lines.length) {
+            try {
+                setLines(sanitizeLines(JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) ?? '[]')));
+            } catch {
+                setLines([]);
+            }
         }
+        setHydrated(true);
+    }, []);
+
+    // Sync populated carts from Inertia when the cart prop changes (navigation, login).
+    useEffect(() => {
+        const serverLines = serverCartToLines(pageCart);
+        if (serverLines.length > 0) setLines(serverLines);
     }, [pageCart]);
 
     // Persist to localStorage as offline fallback
     useEffect(() => {
-        if (typeof window === 'undefined') return;
+        if (!hydrated) return;
         try {
             window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(lines));
         } catch { /* storage blocked */ }
-    }, [lines]);
+    }, [lines, hydrated]);
 
     // One-time migration: if localStorage had items but server cart is empty, push them
     useEffect(() => {
-        if (migratedRef.current) return;
+        if (!hydrated || migratedRef.current || !pageCart) return;
         migratedRef.current = true;
 
-        if (!pageCart || pageCart.lines.length > 0 || lines.length === 0) return;
+        if (pageCart.lines.length > 0 || lines.length === 0) return;
 
         (async () => {
             for (const line of lines) {
@@ -91,11 +96,13 @@ export function CartProvider({ children, initialCart }: { children: ReactNode; i
                         product_id: line.productId,
                         quantity: line.quantity,
                     });
-                } catch { /* skip failed items */ }
+                } catch (err) {
+                    console.error('Cart migration failed:', err);
+                }
             }
         })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [hydrated, pageCart, lines]);
 
     const csrf = typeof document !== 'undefined'
         ? (document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '')
@@ -158,14 +165,16 @@ export function CartProvider({ children, initialCart }: { children: ReactNode; i
 
     const setQuantity = useCallback((key: string, quantity: number) => {
         const line = lines.find(l => l.key === key);
-        if (!line?.id) return;
+        if (!line) return;
 
-        // Optimistic
+        // Update local carts too; they may not have a server line id yet.
         setLines(prev =>
             quantity <= 0
                 ? prev.filter(l => l.key !== key)
                 : prev.map(l => l.key === key ? { ...l, quantity } : l)
         );
+
+        if (!line.id) return;
 
         void (async () => {
             try {
@@ -179,9 +188,11 @@ export function CartProvider({ children, initialCart }: { children: ReactNode; i
 
     const remove = useCallback((key: string) => {
         const line = lines.find(l => l.key === key);
-        if (!line?.id) return;
+        if (!line) return;
 
         setLines(prev => prev.filter(l => l.key !== key));
+
+        if (!line.id) return;
 
         void (async () => {
             try {
@@ -218,9 +229,9 @@ export function CartProvider({ children, initialCart }: { children: ReactNode; i
         closeDrawer: () => setDrawerOpen(false),
         pulse,
         lastAdded,
-        hydrated: true,
+        hydrated,
         busy,
-    }), [lines, add, setQuantity, remove, clear, drawerOpen, pulse, lastAdded, busy]);
+    }), [lines, add, setQuantity, remove, clear, drawerOpen, pulse, lastAdded, hydrated, busy]);
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
