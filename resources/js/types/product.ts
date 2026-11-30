@@ -40,3 +40,8 @@ export interface Product {
     gpu?: string | null;
     os?: string | null;
 }
+
+export interface ActiveFilter {
+    label: string;
+    description: string | null;
+}

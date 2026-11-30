@@ -1,4 +1,3 @@
-import {Header} from '@/components/header/Header';
 import { HeroSection, QuickCategoryStrip } from '@/components/hero';
 import { PromoSection } from '@/components/promotion';
 import type { PromoOffer } from '@/types/promo';
@@ -16,7 +15,6 @@ import { DealsSection } from '@/components/deals';
 // import { deals, dealsSectionMeta } from '@/data/deals';
 import type { Deal, DealsSectionMeta } from '@/types/deal';
 import { NewsletterQuoteSection} from '@/components/cta/NewsletterQuoteSection';
-import { Footer } from '@/components/Footer';
 import { api } from '@/lib/api';
 import type { QuoteRequest } from '@/types/forms';
 
@@ -48,8 +46,6 @@ export default function Home({ promoOffers, shopCategories, bestSellers, brands,
     }
     return (
         < >
-            <Header />
-          
                 <HeroSection products={bestSellers} />
                 <QuickCategoryStrip />
                 <PromoSection offers={promoOffers} />
@@ -57,6 +53,8 @@ export default function Home({ promoOffers, shopCategories, bestSellers, brands,
                 <BestSellersSection  products={bestSellers}/>
                 <BrandStrip  brands={brands}/>
                <UseCaseSection
+                   title="Shop by Use Case"
+                   description="Find the right products for the way you work and live."
                    useCases={useCases}
                />
                <DealsSection {...dealsMeta} deals={deals} />
@@ -67,7 +65,8 @@ export default function Home({ promoOffers, shopCategories, bestSellers, brands,
                     onRequestQuote={handleRequestQuote}
                />
 
-            <Footer />
         </>
     )
 }
+
+Home.layout = StorefrontLayout;

@@ -36,22 +36,29 @@ class HomeController extends Controller
             ->values();
 
 
+        // 
         $shopCategories = Category::query()
-            ->active()
-            ->parents()
-            ->ordered()
-            ->get(['id', 'name', 'slug', 'image_path', 'image_alt'])
-            ->map(fn (Category $cat) => [
+        ->active()
+        ->parents()
+        ->ordered()
+        ->get(['id', 'name', 'slug', 'image_path', 'image_alt'])
+        ->map(function (Category $cat) {
+            $subtreeIds = $cat->descendants()->pluck('id')->push($cat->id);
+
+            return [
                 'id'           => (string) $cat->id,
                 'label'        => $cat->name,
-                'href'         => '/shop/categories/' . $cat->slug,
+                'href'         => '/shop/' . $cat->slug,
                 'image'        => $cat->image_url,
                 'imageAlt'     => $cat->image_alt,
-                'productCount' => $cat->productsCountInSubtree(),
+                'productCount' => Products::visible()
+                    ->whereIn('category_id', $subtreeIds)
+                    ->count(),
                 'badge'        => null,
-            ])
-            ->values()
-            ->all();
+            ];
+        })
+        ->values()
+        ->all();
 
         $bestSellers = Products::query()
             ->visible()
@@ -74,7 +81,7 @@ class HomeController extends Controller
             'id'    => (string) $b->id,
             'name'  => $b->name,
             'logo'  => $b->logo_url,
-            'href'  => '/shop/brands/' . $b->slug,
+           'href'  => '/brands/' . $b->slug,  
         ])
         ->values()
         ->all();

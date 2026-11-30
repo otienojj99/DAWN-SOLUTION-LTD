@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Api\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\ProductResource;
+use App\Models\Category;
 use App\Models\Products;
 use App\Models\UseCase;
-use App\Services\Product\Filters\ProductFilters;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,33 +19,123 @@ class UseCaseController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        $filters = ProductFilters::fromRequest($request, [
-            'is_active' => true,
-        ]);
+        // Parse subcategory path: /shop/shop-by/business/laptops/dell
+        $path = $request->route('path') ?? '';
+        $categoryPath = $path === '' ? [] : explode('/', $path);
 
+        // Products scoped to this use case
         $products = Products::query()
             ->visible()
             ->whereHas('useCases', fn ($q) => $q->where('use_cases.id', $useCase->id))
-            ->with(['primaryImage', 'brand', 'category'])
-            ->tap(fn ($q) => $filters->apply($q))
-            ->paginate(24)
-            ->withQueryString();
+            ->with(['primaryImage', 'brand', 'category', 'promotions'])
+            ->get();
 
-        return Inertia::render('storefront/use-cases/show', [
+        // Category tree (same as shop page)
+        $tree = Category::query()
+            ->active()
+            ->parents()
+            ->ordered()
+            ->with([
+                'children' => fn ($q) => $q->active()->ordered()->with([
+                    'children' => fn ($q2) => $q2->active()->ordered(),
+                ]),
+            ])
+            ->get();
+
+        return Inertia::render('storefront/use-case/show', [
             'useCase' => [
-                'id'    => $useCase->id,
-                'name'  => $useCase->name,
-                'slug'  => $useCase->slug,
-                'icon'  => $useCase->icon,
-                'color' => $useCase->color,
+                'slug'        => $useCase->slug,
+                'name'        => $useCase->name,
+                'description' => $useCase->description,
+                'icon'        => $useCase->icon,
+                'color'       => $useCase->color,
+                'image'       => $useCase->image_url,
             ],
-            'products' => ProductResource::collection($products)->resolve(),
-            'pagination' => [
-                'current_page' => $products->currentPage(),
-                'per_page'     => $products->perPage(),
-                'total'        => $products->total(),
-                'last_page'    => $products->lastPage(),
-            ],
+            'products'      => $products->map(fn (Products $p) => $this->mapProduct($p))->values()->all(),
+            'tree'          => $this->mapTree($tree),
+            'categoryPath'  => $categoryPath,
+            'initialSearch' => $request->getQueryString() ?? '',
         ]);
+    }
+
+    protected function mapProduct(Products $p): array
+    {
+        $spec = collect($p->specifications ?? [])
+            ->mapWithKeys(fn ($s) => [$s['label'] ?? '' => $s['value'] ?? ''])
+            ->all();
+
+        $ram     = preg_replace('/\s*RAM$/i', '', trim($spec['Memory'] ?? ''));
+        $storage = preg_replace('/\s*(SSD|HDD|NVMe|eMMC).*$/i', '', trim($spec['Storage'] ?? ''));
+        $display = trim($spec['Display'] ?? '');
+        $screen  = preg_match('/[\d.]+/', $display, $m) ? $m[0] . '"' : '';
+
+        $attributes = array_filter([
+            'processor'  => trim($spec['Processor'] ?? ''),
+            'ram'        => $ram,
+            'storage'    => $storage,
+            'screenSize' => $screen,
+            'gpu'        => trim($spec['Graphics'] ?? ''),
+            'os'         => trim($spec['OS'] ?? ''),
+        ], fn ($v) => $v !== '');
+
+        $rootSlug = $p->category?->path ? explode('/', $p->category->path)[0] : '';
+        $rootName = match ($rootSlug) {
+            'laptops'            => 'Laptops',
+            'desktops'           => 'Desktops',
+            'components'         => 'Components',
+            'servers-networking' => 'Servers & Networking',
+            'accessories'        => 'Accessories',
+            'printers'           => 'Printers',
+            default              => $p->category?->name ?? 'Other',
+        };
+
+        $data = [
+            'id'           => (string) $p->id,
+            'slug'         => $p->slug,
+            'name'         => $p->name,
+            'brand'        => $p->brand?->name ?? 'Unknown',
+            'category'     => $rootName,
+            'categoryPath' => $p->category ? explode('/', $p->category->path) : [],
+            'image'        => $p->primaryImage->first()?->url,
+            'price'        => (float) $p->effective_price,
+            'oldPrice'     => $p->compare_at_price !== null ? (float) $p->compare_at_price : null,
+            'currency'     => 'KES',
+            'specs'        => $p->specifications ?? [],
+            'rating'       => null,
+            'reviewCount'  => null,
+            'inStock'      => $p->is_in_stock,
+            'stockCount'   => $p->stock_quantity,
+            'bestSeller'   => (bool) $p->is_best_seller,
+            'attributes'   => $attributes,
+            'addedAt'      => ($p->published_at ?? $p->created_at)->toIso8601String(),
+            'sold'         => 0,
+        ];
+
+        if ($badge = $p->badge) {
+            $data['badge'] = $badge;
+        }
+
+        return $data;
+    }
+
+    protected function mapTree($nodes): array
+    {
+        return $nodes->map(fn (Category $c) => [
+            'slug'     => $c->slug,
+            'label'    => $c->name,
+            'short'    => $this->shortName($c->name),
+            'heading'  => $c->name,
+            'children' => $c->children->isNotEmpty() ? $this->mapTree($c->children) : [],
+        ])->values()->all();
+    }
+
+    protected function shortName(string $name): string
+    {
+        foreach (['HP ', 'Dell ', 'Lenovo ', 'Asus ', 'Apple ', 'Acer ', 'MSI ', 'Samsung '] as $prefix) {
+            if (str_starts_with($name, $prefix)) {
+                return trim(substr($name, strlen($prefix)));
+            }
+        }
+        return $name;
     }
 }

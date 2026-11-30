@@ -18,26 +18,68 @@ use App\Http\Controllers\Api\Storefront\QuoteController;
 use App\Http\Controllers\Api\Storefront\ShopController;
 use App\Http\Controllers\Api\Storefront\ReviewController as StorefrontReviewController;
 use App\Http\Controllers\Api\Storefront\CartController;
+use App\Http\Controllers\Admin\AdminLoginController;
+use App\Http\Controllers\Api\Storefront\WishlistController;
+use Inertia\Inertia; 
 
 // Home
 Route::get('/', HomeController::class)->name('home');
 
 // Admin (Inertia pages — auth + verified)
-Route::middleware(['auth', 'verified'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::resource('brands', AdminBrandController::class);
-        // More admin web routes here as they're built
+// Route::middleware(['auth', 'verified'])
+//     ->prefix('admin')
+//     ->name('admin.')
+//     ->group(function () {
+//         Route::resource('brands', AdminBrandController::class);
+//         // More admin web routes here as they're built
+//     });
+
+Route::prefix(config('admin.path'))->name('admin.')->group(function () {
+
+    // Login form — the ONLY place admin login is exposed
+    Route::middleware('guest')->group(function () {
+        Route::get('login', [AdminLoginController::class, 'show'])->name('login');
+        Route::post('login', [AdminLoginController::class, 'store'])->name('login.store');
     });
 
+    // Logout — works even if session is expired
+    Route::post('logout', [AdminLoginController::class, 'destroy'])->name('logout');
+
+    // Protected panel
+    Route::middleware(['auth', 'admin'])->group(function () {
+        Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        // Add your admin resources here (products, categories, orders...)
+    });
+});
+
+Route::get('cart', fn () => Inertia::render('storefront/cart'))->name('cart.page');
+Route::get('checkout', fn () => Inertia::render('store/checkout'))->name('checkout.page');
+
+// Route::prefix('cart')->name('cart.')->group(function () {
+//     Route::get('/', [CartController::class, 'show'])->name('show');
+//     Route::post('items', [CartController::class, 'add'])->name('items.add');
+//     Route::patch('items/{itemId}', [CartController::class, 'updateItem'])->name('items.update');
+//     Route::delete('items/{itemId}', [CartController::class, 'removeItem'])->name('items.remove');
+//     Route::delete('/', [CartController::class, 'clear'])->name('clear');
+// });
+
 Route::prefix('cart')->name('cart.')->group(function () {
-    Route::get('/', [CartController::class, 'show'])->name('show');
     Route::post('items', [CartController::class, 'add'])->name('items.add');
     Route::patch('items/{itemId}', [CartController::class, 'updateItem'])->name('items.update');
     Route::delete('items/{itemId}', [CartController::class, 'removeItem'])->name('items.remove');
     Route::delete('/', [CartController::class, 'clear'])->name('clear');
 });
+
+Route::prefix('wishlist')->name('wishlist.')->group(function () {
+    Route::get('/', [WishlistController::class, 'index'])->name('index');
+    Route::post('toggle', [WishlistController::class, 'toggle'])->name('toggle');
+    Route::delete('items/{productId}', [WishlistController::class, 'remove'])->name('remove');
+    Route::delete('/', [WishlistController::class, 'clear'])->name('clear');
+});
+
+Route::get('brands/{slug}/{path?}', [StorefrontBrandController::class, 'show'])
+    ->where('path', '.*')
+    ->name('brands.show');
 
 Route::post('newsletter/subscribe', [NewsletterController::class, 'store'])
     ->name('newsletter.subscribe');
@@ -53,6 +95,9 @@ Route::post('newsletter/subscribe', [NewsletterController::class, 'store'])
     Route::get('/', [ShopController::class, 'index'])->name('index');
 
     // 2. All SPECIFIC routes BEFORE the catch-all
+    Route::get('categories/{slug}', function (string $slug) {
+    return redirect("/shop/{$slug}", 301);
+    })->name('categories.redirect');
     Route::get('categories', [StorefrontCategoryController::class, 'index'])->name('categories.index');
     Route::get('categories/tree', [StorefrontCategoryController::class, 'tree'])->name('categories.tree');
     Route::get('categories/{categorySlug}/deals/{promotionSlug}', CategoryDealsController::class)->name('categories.deals');
@@ -65,7 +110,9 @@ Route::post('newsletter/subscribe', [NewsletterController::class, 'store'])
     Route::get('products/new-arrivals', [StorefrontProductController::class, 'newArrivals'])->name('products.new-arrivals');
     Route::get('products/{product:slug}', [StorefrontProductController::class, 'show'])->name('products.show');
 
-    Route::get('shop-by/{slug}', [StorefrontUseCaseController::class, 'show'])->name('use-cases.show');
+    Route::get('shop-by/{slug}/{path?}', [StorefrontUseCaseController::class, 'show'])
+    ->where('path', '.*')
+    ->name('use-cases.show');
 
     Route::get('deals/{slug}', CollectionController::class)
         ->whereIn('slug', CollectionRegistry::slugs())
@@ -73,8 +120,11 @@ Route::post('newsletter/subscribe', [NewsletterController::class, 'store'])
     Route::get('new-arrivals', CollectionController::class)
         ->defaults('slug', 'new-arrivals')
         ->name('new-arrivals');
-
-    Route::get('brands/{slug}', [StorefrontBrandController::class, 'show'])->name('brands.show');
+//  Route::get('brands/{slug}', [StorefrontBrandController::class, 'show'])->name('brands.show');
+   
+    Route::get('brands/{slug}', function (string $slug) {
+      return redirect("/shop?brand={$slug}", 301);
+    })->name('brands.show');
 
     // 3. Catch-all LAST — anything not matched above goes to the shop drill-down
     Route::get('{path?}', [ShopController::class, 'browse'])

@@ -70,14 +70,14 @@ export function WhatsAppChatWidget({ open, onOpenChange, initialMessage, message
     }
 
     return (
-        <div className="fixed bottom-4 right-4 z-[80] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+        <div className="pointer-events-none fixed bottom-4 right-4 z-[80] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
             <div
                 id={panelId}
                 role="dialog"
                 aria-label={`Chat with ${whatsappChat.agentName} on WhatsApp`}
                 aria-hidden={!open}
                 className={`w-[min(92vw,340px)] origin-bottom-right overflow-hidden rounded-2xl bg-white shadow-[0_18px_50px_rgba(21,43,77,0.3)] transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none ${
-                    open ? 'visible scale-100 opacity-100' : 'invisible pointer-events-none scale-95 opacity-0'
+                    open ? 'visible pointer-events-auto scale-100 opacity-100' : 'invisible pointer-events-none scale-95 opacity-0'
                 }`}
             >
                 <div className="flex items-center gap-3 bg-[#075E54] px-4 py-3.5 text-white">
@@ -135,7 +135,7 @@ export function WhatsAppChatWidget({ open, onOpenChange, initialMessage, message
                 aria-expanded={open}
                 aria-controls={panelId}
                 aria-label={open ? 'Close WhatsApp chat' : whatsappChat.openLabel}
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1FA855] text-white shadow-[0_8px_24px_rgba(31,168,85,0.45)] transition-transform duration-200 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1FA855] motion-reduce:transition-none motion-reduce:hover:scale-100"
+                className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#1FA855] text-white shadow-[0_8px_24px_rgba(31,168,85,0.45)] transition-transform duration-200 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1FA855] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
                 {open ? <X className="h-6 w-6" aria-hidden="true" /> : <WhatsAppIcon className="h-7 w-7" />}
             </button>

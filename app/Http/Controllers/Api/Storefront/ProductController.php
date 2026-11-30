@@ -32,7 +32,7 @@ class ProductController extends StorefrontApiController
         return $this->respondPaginated(
             $paginated,
             'Products fetched successfully',
-            fn (Product $p) => (new ProductResource($p))->forStorefront()->resolve()
+            fn (Products $p) => (new ProductResource($p))->forStorefront()->resolve()
         );
     }
 

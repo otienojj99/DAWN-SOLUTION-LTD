@@ -11,22 +11,21 @@ import { UseCaseClosing } from './UseCaseClosing';
 import { UseCaseHero } from './UseCaseHero';
 
 interface UseCasePageProps {
-    /** 'business', 'enterprise', 'education', 'gaming' or 'lifestyle'. */
     slug: string;
-    /** Category slugs after the page URL, e.g. ['laptops', 'dell'] for /business/laptops/dell. */
     categoryPath?: string[];
-    /** `location.search` from the request. */
     initialSearch?: string;
-    /** Whole catalogue; the page keeps only products labelled with this use case. */
-    products?: ShopProduct[];
-    tree?: CategoryNode[];
-    /** Page copy; defaults to data/use-case-pages.ts. */
-    pages?: UseCasePageContent[];
+    products: ShopProduct[];    // ← required, no default
+    tree: CategoryNode[];       // ← required, no default
+    pages?: typeof useCasePages;
     onAddToCart?: (product: Product) => void;
     onToggleWishlist?: (product: Product, wishlisted: boolean) => void;
 }
 
 const LIST_ID = 'products';
+
+function editorialSlug(slug: string): string {
+    return slug === 'for-business' ? 'business' : slug;
+}
 
 /**
  * A collection landing page such as /business: hero, reasons to buy, then
@@ -34,9 +33,17 @@ const LIST_ID = 'products';
  * only the products labelled for this audience, then a call to action.
  * Category and filter URLs stay under the page (/business/laptops?brand[]=Dell).
  */
-export function UseCasePage({ slug, categoryPath = [], initialSearch = '', products = shopProducts, tree = shopTree, pages = useCasePages, onAddToCart, onToggleWishlist }: UseCasePageProps) {
-    const content = pages.find((p) => p.id === slug) ?? getUseCasePage(slug);
-    const scoped = useMemo(() => products.filter((p) => p.useCases?.includes(slug)), [products, slug]);
+export function UseCasePage({ slug,
+    categoryPath = [],
+    initialSearch = '',
+    products,
+    tree,
+    pages = useCasePages,
+    onAddToCart,
+    onToggleWishlist,}: UseCasePageProps) {
+    const contentSlug = editorialSlug(slug);
+    const content = pages.find((p) => p.id === contentSlug) ?? getUseCasePage(contentSlug);
+    // const scoped = useMemo(() => products.filter((p) => p.useCases?.includes(slug)), [products, slug]);
 
     if (!content) {
         return (
@@ -51,26 +58,20 @@ export function UseCasePage({ slug, categoryPath = [], initialSearch = '', produ
     }
 
     return (
-        <>
-            <UseCaseHero content={content} productCount={scoped.length} listId={LIST_ID} />
+          <>
+            <UseCaseHero content={content} productCount={products.length} listId={LIST_ID} />
             <UseCaseBenefits content={content} />
             <div id={LIST_ID} className="scroll-mt-2">
                 <ShopPage
-                    products={scoped}
+                    products={products}
                     tree={tree}
                     initialPath={categoryPath}
                     initialSearch={initialSearch}
-                    basePath={`/${content.id}`}
-                    rootLabel={content.title}
-                    rootHeading={content.shopHeading}
-                    rootDescription={content.shopDescription}
-                    headingLevel={2}
-                    titleSuffix={`${content.title} | Dawn Solution`}
                     onAddToCart={onAddToCart}
                     onToggleWishlist={onToggleWishlist}
                 />
             </div>
-            <UseCaseClosing content={content} others={pages.filter((p) => p.id !== content.id)} />
+            <UseCaseClosing content={content} others={pages.filter((p) => p.id !== contentSlug)} />
         </>
     );
 }

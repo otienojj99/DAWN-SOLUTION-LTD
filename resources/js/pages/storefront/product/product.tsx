@@ -2,10 +2,11 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/Footer';
 import { ProductDetailPage } from '@/components/product-detail';
 import { defaultShippingInfo } from '@/data/product-config';
-import type { ProductBadge, ProductSpec } from '@/types/product';
-import type { ProductDetail, VariantGroup, NewReview  } from '@/types/product-detail';
+import type { Product, ProductBadge, ProductSpec } from '@/types/product';
+import type { ProductDetail, VariantGroup, NewReview, PurchaseItem } from '@/types/product-detail';
 import type { CategoryNode, ShopProduct } from '@/types/shop';
 import { api } from '@/lib/api';
+import { useCart } from '@/store/cart';
 
 
 
@@ -177,7 +178,7 @@ function toProductDetail(product: StorefrontProduct, related: StorefrontProduct[
         sku: product.sku,
         shortDescription: product.short_description ?? '',
         gallery: images
-            .filter((image): image is typeof image & { url: string } => image.url !== null)
+            .filter((image): image is typeof image & { url: string } => typeof image.url === 'string' && image.url.trim() !== '')
             .map((image) => ({
                 src: image.url,
                 thumb: image.url,
@@ -195,6 +196,7 @@ function toProductDetail(product: StorefrontProduct, related: StorefrontProduct[
 }
 
 export default function Product({ product, related }: ProductPageProps) {
+    const cart = useCart();
 
    async function handleSubmitReview(review: NewReview): Promise<void> {
     await api.post('/reviews', {
@@ -205,6 +207,30 @@ export default function Product({ product, related }: ProductPageProps) {
     });
 }
     const detail = toProductDetail(product, related);
+    const handleAddToCart = (item: PurchaseItem) => {
+        cart.add({
+            productId: item.productId,
+            slug: item.slug,
+            name: product.name,
+            brand: product.brand?.name ?? '',
+            image: collectionItems(product.images).find((image) => image.url)?.url ?? '',
+            unitPrice: item.unitPrice,
+            variantSummary: Object.values(item.variants).filter(Boolean).join(', ') || undefined,
+            sku: item.sku,
+            maxQuantity: product.stock_quantity,
+        }, item.quantity);
+    };
+    const handleAddRelatedToCart = (item: Product) => {
+        cart.add({
+            productId: item.id,
+            slug: item.slug,
+            name: item.name,
+            brand: item.brand,
+            image: item.image ?? '',
+            unitPrice: item.price,
+            maxQuantity: item.stockCount ?? undefined,
+        }, 1);
+    };
 
     return (
         <>
@@ -214,6 +240,8 @@ export default function Product({ product, related }: ProductPageProps) {
                     product={detail}
                     catalogue={related.map(toShopProduct)}
                     tree={categoryTree(product, detail.categoryPath)}
+                    onAddToCart={handleAddToCart}
+                    onAddRelatedToCart={handleAddRelatedToCart}
                     onSubmitReview={handleSubmitReview}
                 />
             </main>

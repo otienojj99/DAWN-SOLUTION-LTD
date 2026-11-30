@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Products;
 use App\Models\ShopBanner;
+use \App\Models\Brands;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,54 +25,109 @@ class ShopController extends Controller
         return $this->render($request, $path === '' ? [] : explode('/', $path));
     }
 
-    protected function render(Request $request, array $initialPath): Response
-    {
-        // All visible products — client filters/paginates for now.
-        // When the catalogue grows past ~500, switch to server-side filtering.
-        $products = Products::query()
-            ->visible()
-            ->with(['brand:id,name,slug', 'category:id,name,slug,path', 'primaryImage', 'promotions'])
-            ->get();
+   protected function render(Request $request, array $initialPath): Response
+{
+    $query = Products::query()
+        ->visible()
+        ->with(['brand:id,name,slug', 'category:id,name,slug,path', 'primaryImage', 'promotions']);
 
-        // Category tree — only active, sorted
-        $tree = Category::query()
-            ->active()
-            ->parents()
-            ->ordered()
-            ->with(['children' => fn ($q) => $q->active()->ordered()->with([
-                'children' => fn ($q2) => $q2->active()->ordered(),
-            ])])
-            ->get();
+    $activeFilter = null;
 
-        $banners = ShopBanner::query()
-            ->active()
-            ->ordered()
-            ->get()
-            ->map(fn (ShopBanner $b) => [
-                    'id'          => (string) $b->id,
-                    'kind'        => $b->kind,
-                    'tag'         => $b->tag,
-                    'icon'        => $b->icon,
-                    'title'       => $b->title,
-                    'description' => $b->description,
-                    'highlight'   => $b->highlight,
-                    'ctaLabel'    => $b->cta_label,
-                    'href'        => $b->href,
-                    'image'       => $b->image_url,
-                    'imageAlt'    => $b->image_alt,
-                    'gradientKey' => $b->gradient_key,
-            ])
-             ->values()
-             ->all();
+    // ─── Promotion filter ───
+    $promotion = $request->input('promotion');
 
-        return Inertia::render('storefront/shop', [
-            'products'      => $products->map(fn (Products $p) => $this->mapProduct($p))->values()->all(),
-            'tree'          => $this->mapTree($tree),
-            'banners'       => $banners,
-            'initialPath'   => $initialPath,
-            'initialSearch' => $request->getQueryString() ?? '',
-        ]);
+    if (is_string($promotion) && $promotion !== '') {
+        $kinds = $promotion === 'discount'
+            ? ['discount', 'flash_sale', 'seasonal']
+            : [$promotion];
+
+        $query->whereHas('promotions', fn ($q) => $q->live()->whereIn('kind', $kinds));
+
+        $activeFilter = match ($promotion) {
+            'clearance' => ['label' => 'Clearance Sale', 'description' => 'Last-chance pricing on selected stock.'],
+            'discount'  => ['label' => 'Discounts',       'description' => 'Limited-time offers across all categories.'],
+            default     => ['label' => ucfirst($promotion), 'description' => null],
+        };
     }
+
+    // ─── Product type filter ───
+    $type = $request->input('type');
+
+    if (is_string($type) && $type !== '') {
+        $query->where('type', $type);
+
+        if ($type === 'bundle') {
+            $activeFilter = ['label' => 'Best Deals', 'description' => 'Bundles curated for maximum value.'];
+        }
+    }
+
+    // ─── New arrivals filter ───
+    if ($request->boolean('new')) {
+        $query->where('published_at', '>=', now()->subDays(30));
+        $activeFilter = ['label' => 'New Arrivals', 'description' => 'Fresh drops from the last 30 days.'];
+    }
+
+    // ─── Fetch ───
+    $products = $query->get();
+
+    $tree = Category::query()
+        ->active()
+        ->parents()
+        ->ordered()
+        ->with([
+            'children' => fn ($q) => $q->active()->ordered()->with([
+                'children' => fn ($q2) => $q2->active()->ordered(),
+            ]),
+        ])
+        ->get();
+
+    $brandSlug = $request->input('brand');
+
+    if(is_string($brandSlug) && $brandSlug !== ''){
+          $brand = Brands::where('slug', $brandSlug)
+        ->where('is_active', true)
+        ->first();
+
+
+    if ($brand) {
+        $query->where('brand_id', $brand->id);
+        $activeFilter = [
+            'label'       => $brand->name,
+            'description' => "Products from {$brand->name}",
+        ];
+    }
+    }
+
+    $banners = ShopBanner::query()
+        ->active()
+        ->ordered()
+        ->get()
+        ->map(fn (ShopBanner $b) => [
+            'id'          => (string) $b->id,
+            'kind'        => $b->kind,
+            'tag'         => $b->tag,
+            'icon'        => $b->icon,
+            'title'       => $b->title,
+            'description' => $b->description,
+            'highlight'   => $b->highlight,
+            'ctaLabel'    => $b->cta_label,
+            'href'        => $b->href,
+            'image'       => $b->image_url,
+            'imageAlt'    => $b->image_alt,
+            'gradientKey' => $b->gradient_key,
+        ])
+        ->values()
+        ->all();
+
+    return Inertia::render('storefront/shop', [
+        'products'      => $products->map(fn (Products $p) => $this->mapProduct($p))->values()->all(),
+        'tree'          => $this->mapTree($tree),
+        'banners'       => $banners,
+        'initialPath'   => $initialPath,
+        'initialSearch' => $request->getQueryString() ?? '',
+        'activeFilter'  => $activeFilter,
+    ]);
+}
 
     /**
      * Convert a Product model into the ShopProduct shape the frontend expects.

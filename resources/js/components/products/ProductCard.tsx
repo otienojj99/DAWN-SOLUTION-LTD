@@ -8,6 +8,7 @@ import { RatingStars } from './RatingStars';
 import { WishlistToggle } from './WishlistToggle';
 import { useOptionalCart } from '@/store/cart';
 import { productToCartLine } from '@/lib/cart-items';
+import { useOptionalWishlist } from '@/store/wishlist';
 
 
 
@@ -28,20 +29,22 @@ interface ProductCardProps {
  * wishlist side effects are reported upward through callbacks.
  */
 export function ProductCard({ product, onAddToCart, onToggleWishlist, className = '' }: ProductCardProps) {
-    const [wishlisted, setWishlisted] = useState(false);
     const href = productHref(product);
     const savePercent = discountPercent(product.price, product.oldPrice);
     const lowStock = product.stockCount !== undefined && product.stockCount <= 5;
     const outOfStock = product.inStock === false;
     const currency = product.currency as 'KES' | 'USD' | undefined;
     const cart = useOptionalCart();
+    const wishlist = useOptionalWishlist();
+    const wishlisted = wishlist?.isWishlisted(product.id) ?? false;
 
     function handleWishlist() {
-        const next = !wishlisted;
-        setWishlisted(next);
-        onToggleWishlist?.(product, next);
+    if (onToggleWishlist) {
+        onToggleWishlist(product, !wishlisted);
+    } else if (wishlist) {
+        wishlist.toggle(product);
     }
-
+}
     function handleAdd() {
     if (onAddToCart) {
         onAddToCart(product);
@@ -93,7 +96,7 @@ export function ProductCard({ product, onAddToCart, onToggleWishlist, className 
 
                 {product.rating != null && (
                     <div className="mb-3">
-                        <RatingStars rating={product.rating} reviewCount={product.reviewCount} />
+                        <RatingStars rating={product.rating} reviewCount={product.reviewCount ?? undefined} />
                     </div>
                 )}
 

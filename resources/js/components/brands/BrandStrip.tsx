@@ -16,7 +16,7 @@ const brandSection = {
     title: 'Trusted Global Brands',
     description: "We stock genuine products from the world's leading technology manufacturers",
     allBrandsLabel: 'Browse all brands',
-    allBrandsHref: '/shop/brands',
+    allBrandsHref: '#',
 };
 
 /**

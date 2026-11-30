@@ -14,7 +14,7 @@ const trigger =
     'group relative flex flex-col items-center gap-0.5 px-2 py-1.5 text-[11.5px] font-semibold text-[#2B2B2B] transition-colors duration-200 hover:text-[#FAB40A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#325A96]';
 
 /** Wishlist icon with a count badge. Hover (or tap) shows what is on the wishlist, or a short empty message. */
-export function WishlistButton({ href = '/wishlist' }: WishlistButtonProps) {
+export function WishlistButton({ href = '#' }: WishlistButtonProps) {
     const wishlist = useOptionalWishlist();
     const cart = useOptionalCart();
     const items = wishlist?.items ?? [];

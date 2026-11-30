@@ -18,6 +18,28 @@ type Props = {
     teamInvitation?: TeamInvitationContext | null;
 };
 
+function AdminPortalHint() {
+    // Read the cookie client-side
+    const adminPath = typeof document !== 'undefined'
+        ? document.cookie
+            .split('; ')
+            .find((c) => c.startsWith('admin_path='))
+            ?.split('=')[1]
+        : null;
+
+    if (!adminPath) return null;
+
+    return (
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+            Staff member?{' '}
+            <a href={`/${adminPath}/login`} className="font-semibold text-primary hover:underline">
+                Go to admin panel
+            </a>
+        </p>
+    );
+}
+
+
 export default function Login({
     status,
     canResetPassword,
@@ -105,6 +127,8 @@ export default function Login({
                 )}
             </Form>
 
+            <AdminPortalHint />
+
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
                     {status}
@@ -116,5 +140,6 @@ export default function Login({
 
 Login.layout = {
     title: 'Log in to your account',
+   
     description: 'Enter your email and password below to log in',
 };

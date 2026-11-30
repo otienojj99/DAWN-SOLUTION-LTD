@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 use App\Services\Cart\CartService;
+use App\Services\Wishlist\WishlistService;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -47,15 +48,38 @@ class HandleInertiaRequests extends Middleware
     } catch (\Throwable $e) {
         // Session issue on first request — ignore, cart initializes on first add
     }
+
+    $wishlistPayload = null;
+        try{
+            $wishlistService = app(WishlistService::class);
+            $ownerKey = $wishlistService->resolveOwnerKey($request);
+            $items = $wishlistService->list($ownerKey);
+            $wishlistPayload = [
+                'items'   => $items,
+                'itemIds' => array_map(fn ($i) => $i['productId'], $items),
+                'count'   => count($items),
+            ];
+        }catch(\Throwable $e){
+            \Log::warning('Wishlist share failed: ' . $e->getMessage());
+        }
     return array_merge(parent::share($request), [
 
+        // 'auth' => [
+        //     'user' => $request->user() ? [
+        //         'id'    => $request->user()->id,
+        //         'name'  => $request->user()->name,
+        //         'email' => $request->user()->email,
+        //     ] : null,
+        // ],
         'auth' => [
             'user' => $request->user() ? [
-                'id'    => $request->user()->id,
-                'name'  => $request->user()->name,
-                'email' => $request->user()->email,
+                'id'       => $request->user()->id,
+                'name'     => $request->user()->name,
+                'email'    => $request->user()->email,
+                'is_admin' => (bool) $request->user()->is_admin,
             ] : null,
         ],
+        'adminPath' => config('admin.path'),
 
         'useCases' => fn () => Cache::remember(
             'storefront.use_cases',
@@ -102,6 +126,9 @@ class HandleInertiaRequests extends Middleware
         ),
 
         'cart' => $cartPayload,
+        'wishlist' => $wishlistPayload,
+        
+        
 
         'flash' => [
             'success' => fn () => $request->session()->get('success'),

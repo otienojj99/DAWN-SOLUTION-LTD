@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { AuthProvider } from '@/store/auth';
 import { CartProvider, useCart } from '@/store/cart';
 import { WishlistProvider } from '@/store/wishlist';
-import type { AuthUser, LoginCredentials, ServerCart } from '@/types/cart';
+import type { AuthUser, LoginCredentials, ServerCart, ServerWishlist } from '@/types/cart';
 import { CartDrawer } from './CartDrawer';
 
 interface CommerceProviderProps {
     children: ReactNode;
     initialCart?: ServerCart | null;
+    initialWishlist?: ServerWishlist | null;
     /** Signed-in user from the server, or null/undefined for a guest. */
     user?: AuthUser | null;
     onLogin?: (credentials: LoginCredentials) => Promise<AuthUser | void>;
@@ -28,10 +29,10 @@ function CartAnnouncer() {
  * Wrap the site once, ideally in your persistent Inertia layout, so the cart,
  * wishlist and signed-in user stay alive between page visits. It also renders the cart drawer.
  */
-export function CommerceProvider({ children, initialCart, user, onLogin, onLogout }: CommerceProviderProps) {
+export function CommerceProvider({ children, initialCart, initialWishlist, user, onLogin, onLogout }: CommerceProviderProps) {
     return (
         <AuthProvider user={user} onLogin={onLogin} onLogout={onLogout}>
-            <WishlistProvider>
+            <WishlistProvider initialWishlist={initialWishlist}>
                 <CartProvider initialCart={initialCart}>
                     {children}
                     <CartDrawer />

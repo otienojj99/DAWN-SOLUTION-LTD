@@ -11,7 +11,7 @@ class Brands extends Model
 {
     protected $fillable = [
         'name', 'slug', 'logo_path', 'website',
-        'description', 'sort_order', 'is_active',
+        'description', 'sort_order', 'is_active','tagline',
     ];
 
     protected $casts = [

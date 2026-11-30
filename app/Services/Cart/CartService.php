@@ -6,7 +6,7 @@ use App\Enums\ApiErrorCode;
 use App\Exceptions\ApiException;
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\Product;
+use App\Models\Products;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -101,7 +101,7 @@ class CartService
         }
 
         return DB::transaction(function () use ($cart, $productId, $variantId, $quantity) {
-            $product = Product::query()
+            $product = Products::query()
                 ->visible()
                 ->whereKey($productId)
                 ->lockForUpdate()
@@ -188,7 +188,7 @@ class CartService
                 );
             }
 
-            $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
+            $product = Products::whereKey($item->product_id)->lockForUpdate()->first();
 
             if ($product && $product->track_inventory && ! $product->allow_backorder) {
                 if ($product->stock_quantity < $quantity) {

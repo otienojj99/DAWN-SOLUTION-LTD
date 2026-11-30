@@ -6,12 +6,12 @@ import { quickCategories } from '@/data/quick-categories';
  */
 export function QuickCategoryStrip() {
     return (
-        <nav aria-label="Quick category links" className="relative z-10 border-b border-[#E4E7EC] bg-white shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
-            <ul className="mx-auto flex max-w-[1400px] justify-center">
+        <nav aria-label="Quick category links" className="relative z-10 snap-x snap-mandatory overflow-x-auto border-b border-[#E4E7EC] bg-white shadow-[0_4px_12px_rgba(0,0,0,0.04)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-x-visible md:snap-none">
+            <ul className="mx-auto flex w-max min-w-full max-w-[1400px] justify-start md:w-full md:justify-center">
                 {quickCategories.map((category, index) => {
                     const Icon = category.icon;
                     return (
-                        <li key={category.id} className="flex-1">
+                        <li key={category.id} className="flex-none snap-start md:flex-1">
                             <a
                                 href={category.href}
                                 className={`group flex flex-col items-center gap-2 px-3 py-5 transition-colors duration-150 hover:bg-[#F4F5F7] ${

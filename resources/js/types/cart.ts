@@ -42,6 +42,12 @@ export interface WishlistItem {
     inStock?: boolean;
 }
 
+export interface ServerWishlist {
+    items: WishlistItem[];
+    itemIds: string[];
+    count: number;
+}
+
 export interface AuthUser {
     id: string;
     name: string;

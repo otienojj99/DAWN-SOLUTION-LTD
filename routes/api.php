@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\Admin\ReviewController as AdminReviewController;
 
 
 
+
 /*
 |--------------------------------------------------------------------------
 | ADMIN — dashboard operations
@@ -114,8 +115,11 @@ Route::prefix('storefront')->group(function () {
     ->name('new-arrivals');
 
 
-    Route::get('brands/{slug}', [StorefrontBrandController::class, 'show'])
-    ->name('brands.show');
+    // Route::get('brands/{slug}', [StorefrontBrandController::class, 'show'])
+    // ->name('brands.show');
+    Route::get('brands/{slug}', function (string $slug) {
+      return redirect("/shop?brand={$slug}", 301);
+    })->name('brands.show');
 
 
 });
