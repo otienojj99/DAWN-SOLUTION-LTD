@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import {StorefrontLayout} from '@/layouts/storefront/storefront-layout';
-import { ProductCard } from '@/components/storefront/product-card';
-import type { Product } from '@/types/product';
+import { ShopPage } from '@/components/shop';
+import type { ShopProduct } from '@/types/shop';
 
 
 type CategoryDealsProps = {
@@ -18,12 +18,13 @@ type CategoryDealsProps = {
         heroImage: string | null;
         heroImageAlt: string | null;
     };
-    products: Product[];
-    pagination: { current_page: number; per_page: number; total: number; last_page: number };
+    products: ShopProduct[];
+    initialSearch: string;
+    shopBasePath: string;
 }
 
 
-export default function CategoryDeals({ category, promotion, products, pagination }: CategoryDealsProps){
+export default function CategoryDeals({ category, promotion, products, initialSearch, shopBasePath }: CategoryDealsProps){
     const hasHero = Boolean(promotion.heroImage);
 
     return (
@@ -87,23 +88,13 @@ export default function CategoryDeals({ category, promotion, products, paginatio
                     <span>{promotion.title}</span>
                 </div>
 
-                <div className="mb-6 flex items-baseline justify-between">
-                    <h2 className="font-display text-xl font-semibold">
-                        {pagination.total} products on offer
-                    </h2>
-                </div>
-
-                {products.length ? (
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                        {products.map((p) => (
-                            <ProductCard key={p.id} product={p} />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="py-20 text-center text-muted-foreground">
-                        No products on this offer right now. Check back soon.
-                    </div>
-                )}
+                <ShopPage
+                    products={products}
+                    tree={[]}
+                    initialSearch={initialSearch}
+                    basePath={shopBasePath}
+                    title="Products on offer"
+                />
             </div>
         </>
     )

@@ -13,6 +13,8 @@ interface UseShopStateOptions {
     initialPath: string[];
     /** `location.search` (with or without the leading "?"). */
     initialSearch?: string;
+    /** URL prefix used for this catalogue view. */
+    basePath?: string;
 }
 
 /**
@@ -24,7 +26,7 @@ interface UseShopStateOptions {
  * function below with `router.get(url, {}, { preserveState: true })` and
  * feed the props back in (README → "Moving the shop to the backend").
  */
-export function useShopState({ initialPath, initialSearch = '' }: UseShopStateOptions) {
+export function useShopState({ initialPath, initialSearch = '', basePath }: UseShopStateOptions) {
     const [state, setState] = useState<ShopState>(() => ({ path: initialPath, query: parseShopQuery(initialSearch) }));
     const stateRef = useRef(state);
     stateRef.current = state;
@@ -32,19 +34,19 @@ export function useShopState({ initialPath, initialSearch = '' }: UseShopStateOp
     // Back / Forward buttons.
     useEffect(() => {
         const onPopState = () => {
-            setState({ path: parseShopPath(window.location.pathname), query: parseShopQuery(window.location.search) });
+            setState({ path: parseShopPath(window.location.pathname, basePath), query: parseShopQuery(window.location.search) });
         };
         window.addEventListener('popstate', onPopState);
         return () => window.removeEventListener('popstate', onPopState);
-    }, []);
+    }, [basePath]);
 
     const commit = useCallback((next: ShopState, mode: 'push' | 'replace' = 'push') => {
         stateRef.current = next;
         setState(next);
-        const url = buildShopUrl(next.path, next.query);
+        const url = buildShopUrl(next.path, next.query, basePath);
         if (mode === 'replace') window.history.replaceState(null, '', url);
         else window.history.pushState(null, '', url);
-    }, []);
+    }, [basePath]);
 
     /** Change filters/sort/page. Anything except an explicit `page` sends the visitor back to page 1. */
     const updateQuery = useCallback(
@@ -59,14 +61,14 @@ export function useShopState({ initialPath, initialSearch = '' }: UseShopStateOp
     const setPath = useCallback(
         (path: string[]) => {
             const { query } = stateRef.current;
-            commit({ path, query: { ...EMPTY_QUERY, sort: query.sort } });
+            commit({ path, query: { ...EMPTY_QUERY, q: query.q, sort: query.sort } });
         },
         [commit],
     );
 
     const clearFilters = useCallback(() => {
         const { path, query } = stateRef.current;
-        commit({ path, query: { ...EMPTY_QUERY, sort: query.sort } });
+        commit({ path, query: { ...EMPTY_QUERY, q: query.q, sort: query.sort } });
     }, [commit]);
 
     return { path: state.path, query: state.query, updateQuery, setPath, clearFilters };

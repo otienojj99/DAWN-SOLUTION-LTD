@@ -23,7 +23,7 @@ export interface UseCaseBenefit {
 
 /** Everything a use-case landing page (/business, /gaming...) shows above and below its product list. */
 export interface UseCasePageContent {
-    /** Matches the `useCases` label on products, and the page's URL: `/${id}`. */
+    /** Matches the `useCases` label on products and the shop-by route slug. */
     id: string;
     /** Name used in the header, breadcrumb and tab title, e.g. "For Business". */
     title: string;

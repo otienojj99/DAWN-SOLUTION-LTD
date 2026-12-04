@@ -25,6 +25,10 @@ function priceLabel(min?: number, max?: number): string {
 export function ActiveFilters({ query, onChange, onClearAll }: ActiveFiltersProps) {
     const chips: Chip[] = [];
 
+    if (query.q) {
+        chips.push({ id: 'search', label: `Search: ${query.q}`, remove: () => onChange({ q: '' }) });
+    }
+
     query.brands.forEach((brand) =>
         chips.push({ id: `brand-${brand}`, label: brand, remove: () => onChange({ brands: query.brands.filter((b) => b !== brand) }) }),
     );

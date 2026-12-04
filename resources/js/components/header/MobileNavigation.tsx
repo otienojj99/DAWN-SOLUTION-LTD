@@ -163,7 +163,7 @@ export function MobileNavigation({ categories, open, onClose }: MobileNavigation
                     <a href="/login" className="flex-1 rounded-md border-2 border-[#325A96] py-2.5 text-center text-[12.5px] font-bold text-[#325A96]">
                         Sign In
                     </a>
-                    <a href="/register" className="flex-1 rounded-md bg-[#FAB40A] py-2.5 text-center text-[12.5px] font-bold text-[#152B4D]">
+                    <a href="#" className="flex-1 rounded-md bg-[#FAB40A] py-2.5 text-center text-[12.5px] font-bold text-[#152B4D]">
                         Register
                     </a>
                 </div>

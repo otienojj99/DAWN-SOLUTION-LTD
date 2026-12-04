@@ -28,6 +28,8 @@ export interface ShopProduct extends Omit<Product, 'categoryPath'> {
     addedAt: string;
     /** Units sold, used by the "Best selling" sort. */
     sold?: number;
+
+    sku?: string;
 }
 
 export type SortKey = 'featured' | 'bestselling' | 'price-asc' | 'price-desc' | 'rating' | 'newest' | 'name';
@@ -45,6 +47,7 @@ export interface FacetAttribute {
 
 /** Everything the visitor can change on the shop page. Serialised to / parsed from the URL query string. */
 export interface ShopQuery {
+    q: string;
     brands: string[];
     /** Selected values per attribute key, e.g. { ram: ['16GB', '32GB'] }. */
     attrs: Record<string, string[]>;

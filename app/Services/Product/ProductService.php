@@ -36,7 +36,7 @@ class ProductService {
 
     public function list(ProductFilters $filters): Collection
     {
-        return Product::query()
+        return Products::query()
             ->with(['primaryImage', 'brand'])
             ->tap(fn ($q) => $filters->apply($q))
             ->get();
@@ -47,7 +47,7 @@ class ProductService {
         $product = Products::query()
             ->with($with ?: ['primaryImage', 'brand', 'category'])
             ->where('slug', $slug)
-            ->first();
+            ->firstOrFail(); 
 
         if (! $product) {
             throw new ApiException(ApiErrorCode::PRODUCT_NOT_FOUND);

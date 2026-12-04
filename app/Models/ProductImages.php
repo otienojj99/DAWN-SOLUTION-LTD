@@ -32,4 +32,26 @@ class ProductImages extends Model
     {
         return $q->orderByDesc('is_primary')->orderBy('sort_order');
     }
+
+    public function getUrlAttribute(): ?string
+{
+    $path = $this->attributes['path'] ?? null;
+
+    if (empty($path)) {
+        return null;
+    }
+
+    // External URL — return as-is
+    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+        return $path;
+    }
+
+    $diskPath = storage_path('app/public/' . ltrim($path, '/'));
+
+    if (! file_exists($diskPath)) {
+        return null;
+    }
+
+    return asset('storage/' . ltrim($path, '/'));
+}
 }

@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { QuantityStepper } from '@/components/product-detail/QuantityStepper';
 import { formatPrice } from '@/lib/format';
 import { lineTotal } from '@/lib/cart-math';
+import { productHref } from '@/lib/routes';
 import type { CartLine } from '@/types/cart';
 
 interface CartLineItemProps {
@@ -16,12 +17,15 @@ interface CartLineItemProps {
 
 /** One row of the cart: picture, name and options, quantity −/+ and the line total, which updates as the quantity changes. */
 export function CartLineItem({ line, onQuantity, onRemove, onNavigate, variant = 'drawer' }: CartLineItemProps) {
-    const href = `/products/${line.slug}`;
+    const href = productHref(line);
+    const imageSrc = line.image.trim();
     const big = variant === 'page';
     return (
         <li className={`flex gap-3 ${big ? 'py-5' : 'py-4'}`}>
             <a href={href} onClick={onNavigate} className={`shrink-0 overflow-hidden rounded-lg bg-[#F4F5F7] ${big ? 'h-24 w-24' : 'h-[72px] w-[72px]'}`} tabIndex={-1} aria-hidden="true">
-                <img src={line.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+                {imageSrc ? (
+                    <img src={imageSrc} alt="" className="h-full w-full object-cover" loading="lazy" />
+                ) : null}
             </a>
             <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">

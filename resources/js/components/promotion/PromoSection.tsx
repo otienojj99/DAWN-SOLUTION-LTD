@@ -21,7 +21,7 @@ export function PromoSection({
     title = promoSection.title,
     description = promoSection.description,
     viewAllLabel = promoSection.viewAllLabel,
-    viewAllHref = '/shop/deals/best',
+    viewAllHref = promoSection.viewAllHref,
 }: PromoSectionProps) {
     if (!offers.length) return null; 
     return (

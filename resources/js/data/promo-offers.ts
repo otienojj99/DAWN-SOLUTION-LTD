@@ -1,10 +1,14 @@
 import type { PromoOffer } from '@/types/promo';
+import { whatsappUrl } from '@/lib/whatsapp';
+import { bestDeals } from '@/routes/shop/products';
+import { buildShopUrl } from '@/lib/shop-url';
+import { EMPTY_QUERY } from '@/lib/shop-filter';
 
 export const promoSection = {
     title: "Today's Best Offers",
     description: 'Handpicked deals across laptops, servers, gaming and accessories',
     viewAllLabel: 'View All Deals',
-    viewAllHref: '/deals',
+    viewAllHref: bestDeals.url(),
 };
 
 /**
@@ -24,7 +28,7 @@ export const promoOffers: PromoOffer[] = [
         title: 'Up to 30% Off Business Laptops',
         subtitle: 'Lenovo ThinkPad, Dell Latitude & HP EliteBook',
         ctaLabel: 'Shop Laptops',
-        href: '/shop/laptops?filter=discounted',
+        href: buildShopUrl(['laptops'], { ...EMPTY_QUERY, onSale: true }),
         image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=1000&q=80',
         imageAlt: 'Business laptop on a desk',
     },
@@ -47,8 +51,8 @@ export const promoOffers: PromoOffer[] = [
         tagStyle: 'glass',
         title: 'Servers & Racks',
         subtitle: 'Dell PowerEdge, HP ProLiant',
-        ctaLabel: 'Get a Quote',
-        href: '/shop/servers-networking',
+        ctaLabel: 'Get a Quote on WhatsApp',
+        href: whatsappUrl('Hello Dawn Solution, I would like a quote for servers and racks.'),
         image: 'https://images.unsplash.com/photo-1591405351990-4726e331f141?w=800&q=80',
         imageAlt: 'Server rack in a data center',
     },

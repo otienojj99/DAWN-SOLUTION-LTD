@@ -1,4 +1,4 @@
-import { HeroSection, QuickCategoryStrip } from '@/components/hero';
+import { HeroSection, MobileDealsBanner, QuickCategoryStrip } from '@/components/hero';
 import { PromoSection } from '@/components/promotion';
 import type { PromoOffer } from '@/types/promo';
 import type { Product } from '@/types/product';
@@ -13,10 +13,11 @@ import type { Brand } from '@/types/brand';
 import type { UseCase } from '@/types/collection';
 import { DealsSection } from '@/components/deals';
 // import { deals, dealsSectionMeta } from '@/data/deals';
-import type { Deal, DealsSectionMeta } from '@/types/deal';
+import type { Deal,  DealsCampaign } from '@/types/deal';
 import { NewsletterQuoteSection} from '@/components/cta/NewsletterQuoteSection';
 import { api } from '@/lib/api';
 import type { QuoteRequest } from '@/types/forms';
+import { HeroProduct } from '@/types/hero';
 
 // import { brands } from '@/data/brands';
 
@@ -30,11 +31,12 @@ type Props = {
     brands: Brand[];
     useCases: UseCase[];
     deals: Deal[];
-    dealsMeta: DealsSectionMeta;
+    dealsCampaign: DealsCampaign | null;
+    heroProducts: HeroProduct[];
 };
 
 
-export default function Home({ promoOffers, shopCategories, bestSellers, brands, useCases, deals, dealsMeta }: Props) {
+export default function Home({ promoOffers, shopCategories, bestSellers, brands, useCases, deals, dealsCampaign, heroProducts }: Props) {
 
   
     async function handleSubscribe(email: string): Promise<void> {
@@ -46,7 +48,11 @@ export default function Home({ promoOffers, shopCategories, bestSellers, brands,
     }
     return (
         < >
-                <HeroSection products={bestSellers} />
+                 <MobileDealsBanner products={heroProducts} />
+                <div className="hidden md:block"> 
+                    <HeroSection products={heroProducts} />
+                </div>
+               
                 <QuickCategoryStrip />
                 <PromoSection offers={promoOffers} />
                 <ShopByCategory categories={shopCategories}/>
@@ -57,7 +63,9 @@ export default function Home({ promoOffers, shopCategories, bestSellers, brands,
                    description="Find the right products for the way you work and live."
                    useCases={useCases}
                />
-               <DealsSection {...dealsMeta} deals={deals} />
+               {dealsCampaign && deals.length > 0 && (
+                <DealsSection deals={deals} campaign={dealsCampaign} />
+              )}
             
 
                 <NewsletterQuoteSection

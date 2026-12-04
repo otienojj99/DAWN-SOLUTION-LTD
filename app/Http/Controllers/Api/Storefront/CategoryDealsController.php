@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Api\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\ProductResource;
 use App\Models\Category;
 use App\Models\Products;
 use App\Models\Promotions;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class CategoryDealsController extends Controller {
-    public function __invoke(string $categorySlug, string $promotionSlug): Response {
+    public function __invoke(string $categorySlug, string $promotionSlug, Request $request): Response {
          // 1. Resolve category
         $category = Category::query()
             ->where('slug', $categorySlug)
@@ -87,7 +87,47 @@ class CategoryDealsController extends Controller {
             });
         }
 
-        $products = $query->paginate(24)->withQueryString();
+        $products = $query->with('promotions')->get();
+
+        $shopProducts = $products->map(function (Products $product): array {
+            $specifications = $product->specifications ?? [];
+            $specsByLabel = collect($specifications)
+                ->mapWithKeys(fn (array $spec) => [$spec['label'] ?? '' => $spec['value'] ?? ''])
+                ->all();
+
+            $effectivePrice = (float) $product->effective_price;
+            $basePrice = (float) $product->price;
+
+            return [
+                'id'           => (string) $product->id,
+                'slug'         => $product->slug,
+                'sku'          => $product->sku,
+                'name'         => $product->name,
+                'brand'        => $product->brand?->name ?? 'Unknown',
+                'category'     => $product->category?->name ?? 'Other',
+                'categoryPath' => [],
+                'image'        => $product->primaryImage->first()?->url,
+                'price'        => $effectivePrice,
+                'oldPrice'     => $effectivePrice < $basePrice ? $basePrice : null,
+                'currency'     => 'KES',
+                'specs'        => $specifications,
+                'rating'       => null,
+                'reviewCount'  => null,
+                'inStock'      => $product->is_in_stock,
+                'stockCount'   => $product->stock_quantity,
+                'bestSeller'   => (bool) $product->is_best_seller,
+                'attributes'   => array_filter([
+                    'processor' => trim($specsByLabel['Processor'] ?? ''),
+                    'ram'       => preg_replace('/\s*RAM$/i', '', trim($specsByLabel['Memory'] ?? '')),
+                    'storage'   => trim($specsByLabel['Storage'] ?? ''),
+                    'gpu'       => trim($specsByLabel['Graphics'] ?? ''),
+                    'os'         => trim($specsByLabel['OS'] ?? ''),
+                ], fn ($value) => $value !== ''),
+                'addedAt'      => ($product->published_at ?? $product->created_at)->toIso8601String(),
+                'sold'         => $product->is_best_seller ? 100 : 0,
+                'badge'        => $product->badge,
+            ];
+        })->values()->all();
 
         return Inertia::render('storefront/categories/deals', [
             'category' => [
@@ -108,13 +148,9 @@ class CategoryDealsController extends Controller {
                 'heroImage'    => $promotion->hero_image_url,
                 'heroImageAlt' => $promotion->hero_image_alt,
             ],
-            'products'   => ProductResource::collection($products)->resolve(),
-            'pagination' => [
-                'current_page' => $products->currentPage(),
-                'per_page'     => $products->perPage(),
-                'total'        => $products->total(),
-                'last_page'    => $products->lastPage(),
-            ],
+            'products'       => $shopProducts,
+            'initialSearch'  => $request->getQueryString() ?? '',
+            'shopBasePath'   => $request->getPathInfo(),
         ]);
             
     }

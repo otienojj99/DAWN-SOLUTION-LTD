@@ -21,9 +21,13 @@ class UseCase extends Model
 
     protected $attributes = [
         'is_active'  => true,
-        'sort_order' => 0,
+        'sort_or
+        der' => 0,
     ];
 
+    protected $appends = [
+    'image_url',
+     ];
      /* ---------- Relations ---------- */
 
     public function products(): BelongsToMany
@@ -44,16 +48,33 @@ class UseCase extends Model
     }
 
 
-    protected function imageUrl(): Attribute
+    // protected function imageUrl(): Attribute
+    // {
+    //     return Attribute::get(function () {
+    //         if( ! $this->image_path) return null;
+
+    //         $diskPath = storage_path('app/public/' . ltrim($this->image_path, '/'));
+
+    //         return file_exists($diskPath)
+    //         ? asset('storage/' . ltrim($this->image_path, '/'))
+    //         : null;
+    //     });
+    // }
+
+    public function getImageUrlAttribute(): ?string
     {
-        return Attribute::get(function () {
-            if( ! $this->image_path) return null;
+        $path = $this->attributes['image_path'] ?? null;
 
-            $diskPath = storage_path('app/public/' . ltrim($this->image_path, '/'));
+        if (empty($path)) {
+            return null;
+        }
 
-            return file_exists($diskPath)
-            ? asset('storage/' . ltrim($this->image_path, '/'))
-            : null;
-        });
+        $diskPath = storage_path('app/public/' . ltrim($path, '/'));
+
+        if (! file_exists($diskPath)) {
+            return null;
+        }
+
+        return asset('storage/' . ltrim($path, '/'));
     }
 }

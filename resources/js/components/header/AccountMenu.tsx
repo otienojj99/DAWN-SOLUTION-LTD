@@ -27,8 +27,8 @@ interface PageProps {
 
 
 const defaultSignedInItems: NavigationItem[] = [
-    { label: 'My Account', href: '/account', icon: User },
-    { label: 'My Orders', href: '/account/orders', icon: Package },
+    { label: 'My Account', href: '#', icon: User },
+    { label: 'My Orders', href: '#', icon: Package },
 ];
 
 /**

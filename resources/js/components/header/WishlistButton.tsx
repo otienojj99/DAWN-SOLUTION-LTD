@@ -3,6 +3,7 @@ import { HoverPopover } from '@/components/common/HoverPopover';
 import { formatPrice } from '@/lib/format';
 import { useOptionalCart } from '@/store/cart';
 import { useOptionalWishlist } from '@/store/wishlist';
+import { productHref } from '@/lib/routes';
 import type { NewCartLine } from '@/types/cart';
 
 interface WishlistButtonProps {
@@ -47,11 +48,13 @@ export function WishlistButton({ href = '#' }: WishlistButtonProps) {
                         <ul className="max-h-[340px] divide-y divide-[#E4E7EC] overflow-y-auto">
                             {items.map((item) => (
                                 <li key={item.productId} className="flex gap-3 px-4 py-3">
-                                    <a href={`/products/${item.slug}`} onClick={close} tabIndex={-1} aria-hidden="true" className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-[#F4F5F7]">
-                                        <img src={item.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+                                    <a href={productHref(item)} onClick={close} tabIndex={-1} aria-hidden="true" className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-[#F4F5F7]">
+                                        {item.image.trim() ? (
+                                            <img src={item.image.trim()} alt="" className="h-full w-full object-cover" loading="lazy" />
+                                        ) : null}
                                     </a>
                                     <div className="min-w-0 flex-1">
-                                        <a href={`/products/${item.slug}`} onClick={close} className="line-clamp-2 text-[13px] font-bold leading-snug text-[#2B2B2B] hover:text-[#325A96]">
+                                        <a href={productHref(item)} onClick={close} className="line-clamp-2 text-[13px] font-bold leading-snug text-[#2B2B2B] hover:text-[#325A96]">
                                             {item.name}
                                         </a>
                                         <p className="mt-0.5 text-[13px] font-extrabold text-[#152B4D]">{formatPrice(item.price)}</p>

@@ -182,7 +182,11 @@ export function CheckoutPage({ onPlaceOrder }: CheckoutPageProps) {
                     <ul className="divide-y divide-[#E4E7EC]">
                         {cart.lines.map((line) => (
                             <li key={line.key} className="flex gap-3 py-2.5">
-                                <img src={line.image} alt="" className="h-12 w-12 shrink-0 rounded-md bg-white object-cover" />
+                                {line.image.trim() ? (
+                                    <img src={line.image.trim()} alt="" className="h-12 w-12 shrink-0 rounded-md bg-white object-cover" />
+                                ) : (
+                                    <span aria-hidden="true" className="h-12 w-12 shrink-0 rounded-md bg-white" />
+                                )}
                                 <div className="min-w-0 flex-1">
                                     <p className="line-clamp-2 text-[12.5px] font-bold leading-snug text-[#2B2B2B]">{line.name}</p>
                                     <p className="text-[11.5px] text-[#5B6470]">Qty {line.quantity}</p>

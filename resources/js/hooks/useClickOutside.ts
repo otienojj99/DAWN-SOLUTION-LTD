@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 
 /**
- * Calls `onOutside` when a pointer event happens outside `ref`, and when
+ * Calls `onOutside` when a click happens outside `ref`, and when
  * Escape is pressed. Used by AccountMenu (and any future dropdown) to close
  * itself on outside click — keeps that logic out of each component.
  */
@@ -13,7 +13,7 @@ export function useClickOutside<T extends HTMLElement>(
     useEffect(() => {
         if (!active) return;
 
-        function handlePointerDown(event: PointerEvent) {
+        function handleClick(event: MouseEvent) {
             if (ref.current && !ref.current.contains(event.target as Node)) {
                 onOutside();
             }
@@ -25,11 +25,11 @@ export function useClickOutside<T extends HTMLElement>(
             }
         }
 
-        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('click', handleClick);
         document.addEventListener('keydown', handleKeyDown);
 
         return () => {
-            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('click', handleClick);
             document.removeEventListener('keydown', handleKeyDown);
         };
     }, [ref, onOutside, active]);

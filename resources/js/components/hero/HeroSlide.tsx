@@ -1,11 +1,10 @@
 import { ArrowRight, Eye } from 'lucide-react';
-import type { HeroSlide as HeroSlideData } from '@/types/hero';
-import type { Product } from '@/types/product';
+import type { HeroProduct } from '@/types/hero';
 import { productHref } from '@/lib/routes';
 
 interface HeroSlideProps {
-    slide: HeroSlideData;
-    product: Product;
+    slide: { id: string; eyebrow: string; headline: string; headlineHighlight: string; description: string; ctaLabel: string; ctaHref: string };
+    product: HeroProduct;
     active: boolean;
 }
 
@@ -54,7 +53,7 @@ export function HeroSlide({ slide, product, active }: HeroSlideProps) {
                 <p className="mb-7 max-w-[440px] text-[15.5px] leading-relaxed text-white/75">{slide.description}</p>
 
                 <dl className="mb-8 flex flex-wrap gap-x-7 gap-y-3">
-                    {product.specs.slice(0, 3).map((spec) => (
+                    {(product.specs ?? []).slice(0, 3).map((spec) => (
                         <div key={spec.label} className="border-l border-white/20 pl-4 first:border-l-0 first:pl-0">
                             <dd className="text-lg font-extrabold leading-none">{spec.value}</dd>
                             <dt className="mt-1.5 text-[10.5px] font-medium uppercase tracking-wide text-white/50">{spec.label}</dt>

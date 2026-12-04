@@ -1,4 +1,5 @@
 import type { Announcement } from '@/types/navigation';
+import { whatsappUrl } from '@/lib/whatsapp';
 
 /**
  * Messages shown in the AnnouncementBar. Add/remove freely — the component
@@ -10,7 +11,7 @@ export const announcements: Announcement[] = [
     {
         id: 'stock',
         message: 'New stock has arrived. Contact us for bulk and enterprise pricing.',
-        href: '/contact',
+        href: whatsappUrl('Hello Dawn Solution, I would like to discuss bulk or enterprise pricing.'),
     },
     { id: 'delivery', message: 'Free delivery within Nairobi on all orders above KES 10,000.' },
 ];

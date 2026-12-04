@@ -1,5 +1,6 @@
 import { Building2, Briefcase, Gamepad2, GraduationCap } from 'lucide-react';
 import type { UseCase } from '@/types/collection';
+import { show as showUseCase } from '@/routes/shop/use-cases';
 
 export const useCaseSection = {
     eyebrow: 'Curated Collections',
@@ -19,7 +20,7 @@ export const useCases: UseCase[] = [
         title: 'For Business',
         description: 'Reliable laptops, monitors & accessories to keep your team productive',
         ctaLabel: 'Shop Business',
-        href: '/business',
+        href: showUseCase.url({ slug: 'for-business' }),
         image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=700&q=80',
         imageAlt: 'Business professionals working together',
         icon: Briefcase,
@@ -30,7 +31,7 @@ export const useCases: UseCase[] = [
         title: 'For Enterprise',
         description: 'Servers, networking & infrastructure built to scale with you',
         ctaLabel: 'Shop Enterprise',
-        href: '/enterprise',
+        href: showUseCase.url({ slug: 'enterprise' }),
         image: 'https://images.unsplash.com/photo-1591405351990-4726e331f141?w=700&q=80',
         imageAlt: 'Enterprise server room',
         icon: Building2,
@@ -41,7 +42,7 @@ export const useCases: UseCase[] = [
         title: 'For Gaming',
         description: 'High-refresh displays, RTX power & gear built to dominate',
         ctaLabel: 'Shop Gaming',
-        href: '/gaming',
+        href: showUseCase.url({ slug: 'gaming' }),
         image: 'https://images.unsplash.com/photo-1542751371-6533d0f7a5a4?w=700&q=80',
         imageAlt: 'Gaming setup with RGB lighting',
         icon: Gamepad2,
@@ -52,7 +53,7 @@ export const useCases: UseCase[] = [
         title: 'For Education',
         description: 'Affordable, durable laptops built for students & educators',
         ctaLabel: 'Shop Education',
-        href: '/education',
+        href: showUseCase.url({ slug: 'education' }),
         image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=700&q=80',
         imageAlt: 'Students studying with laptops',
         icon: GraduationCap,

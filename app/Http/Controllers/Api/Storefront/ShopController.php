@@ -192,6 +192,7 @@ class ShopController extends Controller
         $data =  [
               'id'           => (string) $p->id,
         'slug'         => $p->slug,
+              'sku'          => $p->sku,
         'name'         => $p->name,
         'brand'        => $p->brand?->name ?? 'Unknown',
         'category'     => $rootName,

@@ -5,16 +5,16 @@ import { UseCasePage } from '@/components/use-case';
 // import { demoLogin, demoLogout } from './demo-handlers';
 
 interface UseCaseProps {
-    /** From the route: /business, /enterprise, /education, /gaming, /lifestyle. */
+    /** From the route: /shop/shop-by/{slug}. */
     slug: string;
-    /** Category slugs after the page URL (/business/laptops/dell → ['laptops', 'dell']). */
+    /** Category slugs after the use-case slug (/shop/shop-by/{slug}/laptops/dell). */
     categoryPath?: string[];
     search?: string;
 }
 
 /**
  * One page serves all five collections. Route it with
- * `Route::get('/{slug}/{path?}', ...)->whereIn('slug', [...])->where('path', '.*')`
+ * `Route::get('/shop/shop-by/{slug}/{path?}', ...)->where('path', '.*')`
  * and render with the slug, the path and `$request->getQueryString()`.
  * The page lists products whose `useCases` contains the slug (set per product in
  * your admin), so labelling a product is all it takes for it to appear.

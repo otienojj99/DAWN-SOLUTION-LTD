@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\Storefront;
 
 use App\Enums\ApiErrorCode;
 use App\Http\Resources\ProductResource;
-use App\Models\Product;
 use App\Models\Products;
 use App\Services\Product\Filters\ProductFilters;
 use App\Services\Product\ProductService;
@@ -34,6 +33,64 @@ class ProductController extends StorefrontApiController
             'Products fetched successfully',
             fn (Products $p) => (new ProductResource($p))->forStorefront()->resolve()
         );
+    }
+
+    public function search(Request $request): JsonResponse 
+    {
+        $q = trim((string) $request->input('q', ''));
+        $limit = min((int) $request->input('limit', 8), 20);
+
+        if (strlen($q) < 2) {
+            return response()->json(['data' => [], 'meta' => ['total' => 0]]);
+        }
+
+        $term = "%{$q}%";
+
+        $products = Products::query()
+            ->visible()
+            ->where(function ($q) use ($term) {
+                $q->where('name', 'LIKE', $term)
+                ->orWhere('sku', 'LIKE', $term)
+                ->orWhere('barcode', 'LIKE', $term)
+                ->orWhereHas('brand', fn ($b) => $b->where('name', 'LIKE', $term));
+            })
+            ->with(['brand:id,name', 'category:id,name', 'primaryImage'])
+            ->orderByRaw("
+                CASE
+                    WHEN name LIKE ? THEN 1
+                    WHEN sku LIKE ? THEN 2
+                    ELSE 3
+                END
+            ", ["{$q}%", "{$q}%"])
+            ->orderBy('name')
+            ->limit($limit)
+            ->get();
+
+        $total = Products::query()
+            ->visible()
+            ->where(function ($q) use ($term) {
+                $q->where('name', 'LIKE', $term)
+                ->orWhere('sku', 'LIKE', $term)
+                ->orWhere('barcode', 'LIKE', $term)
+                ->orWhereHas('brand', fn ($b) => $b->where('name', 'LIKE', $term));
+            })
+            ->count();
+
+        return response()->json([
+            'data' => $products->map(fn (Products $p) => [
+                'id'        => (string) $p->id,
+                'slug'      => $p->slug,
+                'name'      => $p->name,
+                'sku'       => $p->sku,          // ← for SKU search display
+                'brand'     => $p->brand?->name ?? '',
+                'category'  => $p->category?->name ?? '',
+                'image'     => $p->primaryImage->first()?->url,
+                'price'     => (float) $p->effective_price,
+                'currency'  => 'KES',
+                'inStock'   => (bool) $p->is_in_stock,
+            ])->values()->all(),
+            'meta' => ['total' => $total],
+        ]);
     }
 
     /* ---------- SHOW ---------- */
@@ -78,7 +135,7 @@ class ProductController extends StorefrontApiController
         ]);
 
         if (! $product->is_active || $product->published_at === null || $product->published_at->isFuture()) {
-            $this->fail(ApiErrorCode::PRODUCT_NOT_FOUND, 'Product not found.');
+           abort(404); 
         }
 
         return $product;
@@ -124,7 +181,7 @@ class ProductController extends StorefrontApiController
         return $this->respondPaginated(
             $paginated,
             'New arrivals fetched successfully',
-            fn (Product $p) => (new ProductResource($p))->forStorefront()->resolve()
+            fn (Products $p) => (new ProductResource($p))->forStorefront()->resolve()
         );
     }
 }

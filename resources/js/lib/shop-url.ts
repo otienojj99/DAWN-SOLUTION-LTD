@@ -35,6 +35,7 @@ export function parseShopQuery(search: string): ShopQuery {
     const page = Math.floor(positiveNumber(params.get('page')) ?? 1);
 
     return {
+        q: (params.get('q') ?? '').trim(),
         brands: params.getAll('brand[]').filter(Boolean),
         attrs,
         minPrice: positiveNumber(params.get('min')),
@@ -51,6 +52,7 @@ export function parseShopQuery(search: string): ShopQuery {
 export function buildShopSearch(query: ShopQuery): string {
     const params = new URLSearchParams();
 
+    if (query.q) params.set('q', query.q);
     query.brands.forEach((b) => params.append('brand[]', b));
     for (const [key, values] of Object.entries(query.attrs)) values.forEach((v) => params.append(`${key}[]`, v));
     if (query.minPrice !== undefined) params.set('min', String(query.minPrice));
@@ -65,13 +67,17 @@ export function buildShopSearch(query: ShopQuery): string {
     return search ? `?${search}` : '';
 }
 
-export function buildShopUrl(path: string[], query: ShopQuery): string {
-    const base = path.length ? `${SHOP_BASE_PATH}/${path.join('/')}` : SHOP_BASE_PATH;
+export function buildShopUrl(path: string[], query: ShopQuery, basePath = SHOP_BASE_PATH): string {
+    const base = path.length ? `${basePath}/${path.join('/')}` : basePath;
     return `${base}${buildShopSearch(query)}`;
 }
 
 /** '/shop/laptops/dell' → ['laptops', 'dell']. Anything outside the shop base path gives []. */
-export function parseShopPath(pathname: string): string[] {
-    const rest = pathname.startsWith(SHOP_BASE_PATH) ? pathname.slice(SHOP_BASE_PATH.length) : '';
+export function parseShopPath(pathname: string, basePath = SHOP_BASE_PATH): string[] {
+    const rest = pathname === basePath
+        ? ''
+        : pathname.startsWith(`${basePath}/`)
+          ? pathname.slice(basePath.length)
+          : '';
     return rest.split('/').filter(Boolean);
 }

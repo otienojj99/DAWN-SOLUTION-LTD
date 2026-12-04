@@ -1,6 +1,8 @@
 import { BadgeCheck, Lock, ShieldCheck, Truck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { FooterLink, FooterLinkGroup, SocialLink } from '@/types/footer';
+import { whatsappUrl } from '@/lib/whatsapp';
+import { clearance } from '@/routes/shop/products';
 
 export const footerAbout =
     'Your trusted technology partner for laptops, desktops, servers, networking and accessories — genuine products, competitive prices, reliable support.';
@@ -24,12 +26,12 @@ export const footerGroups: FooterLinkGroup[] = [
         title: 'Quick Links',
         links: [
             { label: 'Home', href: '/' },
-            { label: 'About Us', href: '/about' },
+            { label: 'About Us', href: '#' },
             { label: 'All Categories', href: '/shop' },
-            { label: 'Deals & Clearance', href: '/deals/clearance' },
-            { label: 'Request a Quotation', href: '/quote' },
-            { label: 'Track Order', href: '/track-order' },
-            { label: 'Blog', href: '/blog' },
+            { label: 'Deals & Clearance', href: clearance.url() },
+            { label: 'Request a Quotation', href: whatsappUrl('Hello Dawn Solution, I would like to request a quotation.') },
+            { label: 'Track Order', href: '#' },
+            { label: 'Blog', href: '#' },
         ],
     },
     {
@@ -49,13 +51,13 @@ export const footerGroups: FooterLinkGroup[] = [
         id: 'customer-service',
         title: 'Customer Service',
         links: [
-            { label: 'FAQs', href: '/faqs' },
-            { label: 'Terms & Conditions', href: '/terms' },
-            { label: 'Privacy Policy', href: '/privacy' },
-            { label: 'Returns & Refunds', href: '/returns' },
-            { label: 'Warranty Policy', href: '/warranty' },
-            { label: 'Shipping & Delivery', href: '/shipping' },
-            { label: 'Business / Bulk Orders', href: '/business' },
+            { label: 'FAQs', href: '#' },
+            { label: 'Terms & Conditions', href: '#' },
+            { label: 'Privacy Policy', href: '#' },
+            { label: 'Returns & Refunds', href: '#' },
+            { label: 'Warranty Policy', href: '#' },
+            { label: 'Shipping & Delivery', href: '#' },
+            { label: 'Business / Bulk Orders', href: whatsappUrl('Hello Dawn Solution, I would like to discuss a business or bulk order.') },
         ],
     },
 ];
@@ -81,9 +83,9 @@ export const trustPoints: TrustPoint[] = [
 ];
 
 export const legalLinks: FooterLink[] = [
-    { label: 'Terms & Conditions', href: '/terms' },
-    { label: 'Privacy Policy', href: '/privacy' },
-    { label: 'Sitemap', href: '/sitemap' },
+    { label: 'Terms & Conditions', href: '#' },
+    { label: 'Privacy Policy', href: '#' },
+    { label: 'Sitemap', href: '#' },
 ];
 
 export const companyName = 'Dawn Solution Limited';

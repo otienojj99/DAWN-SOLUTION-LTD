@@ -1,4 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/chat/WhatsAppIcon';
 import { consultingCta, consultingSteps, services, servicesIntro } from '@/data/shop-services';
 import type { Service } from '@/types/service';
 
@@ -106,10 +107,13 @@ function ConsultingCta() {
                 <p className="mb-5 max-w-md text-[14px] leading-relaxed text-[#5B6470]">{consultingCta.description}</p>
                 <a
                     href={consultingCta.primaryHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="group inline-flex items-center gap-2 rounded-lg bg-[#325A96] px-6 py-3 text-[14px] font-extrabold text-white transition-colors hover:bg-[#152B4D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#325A96]"
                 >
                     {consultingCta.primaryLabel}
-                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
+                    <WhatsAppIcon className="h-4 w-4" />
+                    <span className="sr-only">(opens in a new tab)</span>
                 </a>
             </div>
 

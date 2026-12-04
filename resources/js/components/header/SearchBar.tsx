@@ -1,4 +1,4 @@
-import { ShopProduct } from '@/types/shop';
+import type { ShopProduct } from '@/types/shop';
 import {useId, useMemo,useRef, useState} from 'react'; 
 import type { FormEvent, KeyboardEvent } from 'react';
 import type { SearchFn } from '@/hooks/useProductSearch';
@@ -8,7 +8,8 @@ import { useProductSearch } from '@/hooks/useProductSearch';
 import { highlightParts, tokenize } from '@/lib/search';
 // import { productHref } from '@/data/products';
 import { productHref } from '@/lib/routes';
-import { shopProducts } from '@/data/shop-products';
+import { index as shopIndexRoute } from '@/routes/shop';
+// import { shopProducts } from '@/data/shop-products';
 import { useClickOutside } from '@/hooks/useClickOutside';
 
 interface SearchBarProps {
@@ -23,7 +24,7 @@ interface SearchBarProps {
 }
 
 const defaultGo = (q: string) => {
-    window.location.assign(`/shop?q=${encodeURIComponent(q)}`);
+    window.location.assign(shopIndexRoute.url({ query: { q } }));
 };
 
 /**
@@ -34,7 +35,7 @@ const defaultGo = (q: string) => {
 export function SearchBar({
     placeholder = 'Search laptops, servers, accessories...',
     onSearch,
-    catalogue = shopProducts,
+    catalogue,
     className = '',
     search, 
 }: SearchBarProps) {
@@ -147,38 +148,51 @@ export function SearchBar({
                             <p className="mt-1 text-[12.5px] text-[#5B6470]">Check the spelling, or try a brand or a category like “Dell” or “laptop”.</p>
                         </div>
                     ) : (
-                        <ul id={listId} role="listbox" aria-label="Product suggestions" className="max-h-[420px] overflow-y-auto">
-                            {items.map((p, i) => (
-                                <li key={p.id} role="presentation">
-                                    <a
-                                        id={optionId(i)}
-                                        role="option"
-                                        aria-selected={active === i}
-                                        href={productHref(p)}
-                                        onMouseEnter={() => setActive(i)}
-                                        className={`flex items-center gap-3 px-4 py-2.5 ${active === i ? 'bg-[#EAF0F9]' : 'hover:bg-[#F4F5F7]'}`}
-                                    >
-                                        <img src={p.image ?? ''} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-md bg-[#F4F5F7] object-cover" />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-[13.5px] font-bold text-[#2B2B2B]">
-                                                {highlightParts(p.name, tokens).map((part, k) => (part.match ? <mark key={k} className="bg-[#FAB40A]/40 text-inherit">{part.text}</mark> : <span key={k}>{part.text}</span>))}
+                        <ul id={listId} role="listbox" aria-label="Product suggestions" className="max-h-[60dvh] overflow-y-auto overscroll-contain touch-pan-y sm:max-h-[420px]">
+                            {items.map((p, i) => {
+                                const imageSrc = p.image?.trim();
+
+                                return (
+                                    <li key={p.id} role="presentation">
+                                        <a
+                                            id={optionId(i)}
+                                            role="option"
+                                            aria-selected={active === i}
+                                            href={productHref(p)}
+                                            onMouseEnter={() => setActive(i)}
+                                            className={`flex items-center gap-3 px-4 py-2.5 ${active === i ? 'bg-[#EAF0F9]' : 'hover:bg-[#F4F5F7]'}`}
+                                        >
+                                            {imageSrc ? (
+                                                <img src={imageSrc} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-md bg-[#F4F5F7] object-cover" />
+                                            ) : (
+                                                <span aria-hidden="true" className="h-12 w-12 shrink-0 rounded-md bg-[#F4F5F7]" />
+                                            )}
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-[13.5px] font-bold text-[#2B2B2B]">
+                                                    {highlightParts(p.name, tokens).map((part, k) => (part.match ? <mark key={k} className="bg-[#FAB40A]/40 text-inherit">{part.text}</mark> : <span key={k}>{part.text}</span>))}
+                                                </span>
+                                                <span className="block text-[11.5px] text-[#5B6470]">{p.brand} · {p.category}</span>
+                                                {p.sku && (
+                                                    <span className="block text-[11px] font-mono text-[#8A93A3]">
+                                                        SKU: {p.sku}
+                                                    </span>
+                                                )}
                                             </span>
-                                            <span className="block text-[11.5px] text-[#5B6470]">{p.brand} · {p.category}</span>
-                                        </span>
-                                        <span className="shrink-0 text-right">
-                                            <span className="block text-[13.5px] font-extrabold text-[#152B4D]">{formatPrice(p.price, p.currency)}</span>
-                                            {p.inStock === false && <span className="block text-[11px] font-bold text-[#C0292B]">Out of stock</span>}
-                                        </span>
-                                    </a>
-                                </li>
-                            ))}
+                                            <span className="shrink-0 text-right">
+                                                <span className="block text-[13.5px] font-extrabold text-[#152B4D]">{formatPrice(p.price, p.currency)}</span>
+                                                {p.inStock === false && <span className="block text-[11px] font-bold text-[#C0292B]">Out of stock</span>}
+                                            </span>
+                                        </a>
+                                    </li>
+                                );
+                            })}
                             {total > 0 && (
                                 <li role="presentation">
                                     <a
                                         id={optionId(items.length)}
                                         role="option"
                                         aria-selected={active === items.length}
-                                        href={`/shop?q=${encodeURIComponent(trimmed)}`}
+                                        href={shopIndexRoute.url({ query: { q: trimmed } })}
                                         onClick={(e) => {
                                             if (onSearch) {
                                                 e.preventDefault();

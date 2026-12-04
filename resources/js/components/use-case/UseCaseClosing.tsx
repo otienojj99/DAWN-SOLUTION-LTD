@@ -1,8 +1,9 @@
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/chat/WhatsAppIcon';
 import { contactInfo } from '@/data/contact';
 import { consultingCta } from '@/data/shop-services';
 import { whatsappUrl } from '@/lib/whatsapp';
+import { show as showUseCase } from '@/routes/shop/use-cases';
 import type { UseCasePageContent } from '@/types/collection';
 
 interface UseCaseClosingProps {
@@ -39,10 +40,13 @@ export function UseCaseClosing({ content, others }: UseCaseClosingProps) {
                             </a>
                             <a
                                 href={consultingCta.primaryHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 px-6 py-3.5 text-[14.5px] font-bold text-white transition-colors hover:border-[#FAB40A] hover:text-[#FAB40A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                             >
-                                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                                <WhatsAppIcon className="h-4 w-4" />
                                 {consultingCta.primaryLabel}
+                                <span className="sr-only">(opens in a new tab)</span>
                             </a>
                         </div>
                     </div>
@@ -54,7 +58,7 @@ export function UseCaseClosing({ content, others }: UseCaseClosingProps) {
                         {others.map(({ id, title, icon: Icon }) => (
                             <li key={id}>
                                 <a
-                                    href={`/${id}`}
+                                    href={showUseCase.url({ slug: id === 'business' ? 'for-business' : id })}
                                     className="group inline-flex items-center gap-2.5 rounded-full border border-[#D5DAE1] bg-white px-5 py-2.5 text-[13.5px] font-bold text-[#152B4D] transition-colors hover:border-[#325A96] hover:bg-[#EAF0F9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#325A96]"
                                 >
                                     <Icon className="h-4 w-4 text-[#325A96]" aria-hidden="true" />

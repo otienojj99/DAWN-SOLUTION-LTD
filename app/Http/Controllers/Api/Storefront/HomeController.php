@@ -107,44 +107,110 @@ class HomeController extends Controller
     ->all();
 
     $clearancePromo = Promotions::query()
-          -> live()
-          ->ofKind('clearance')
-          ->orderByDesc('ends_at')
-          ->first();
+    ->live()
+    ->ofKind('clearance')
+    ->orderByDesc('ends_at')
+    ->first();
 
-    $deals = $clearancePromo
-    ? Products::query()
-         ->visible()
-         ->onClearance()
-         ->with(['brand:id,name', 'primaryImage'])
-         ->orderByRaw('(compare_at_price - price) / compare_at_price DESC')
-         ->limit(4)
-         ->get()
+$deals = [];
+$dealsCampaign = null;
 
-         ->map(fn (Products $p) => [
-             'id'              => (string) $p->id,
-            'brand'           => $p->brand?->name ?? 'Unknown',
-            'name'            => $p->name,
-            'image'           => $p->primaryImage->first()?->url,
-            'discountPercent' => $p->discount_percent ?? 0,
-            'priceNow'        => (float) $p->effective_price,
-            'priceOld'        => $p->compare_at_price !== null ? (float) $p->compare_at_price : 0,
-            'claimedPercent'  => $p->claimed_percent,
-            'quantityLeft'    => (int) $p->stock_quantity,
-         ]) 
+if ($clearancePromo) {
+    $deals = Products::query()
+        ->visible()
+        ->onClearance()
+        ->with(['brand:id,name', 'primaryImage'])
+        ->get()
+        ->map(function (Products $p) {
+            // For clearance products compare_at_price is often null.
+            // Fall back to base price so priceOld is always meaningful.
+            $priceNow = (float) $p->effective_price;
+            $priceOld = (float) ($p->compare_at_price ?? $p->price);
 
+            $discountPercent = $priceOld > $priceNow
+                ? (int) round((($priceOld - $priceNow) / $priceOld) * 100)
+                : 0;
+
+            return [
+                'id'              => (string) $p->id,
+                'slug'            => $p->slug,
+                'brand'           => $p->brand?->name ?? 'Unknown',
+                'name'            => $p->name,
+                'image'           => $p->primaryImage->first()?->url,
+                'priceNow'        => $priceNow,
+                'priceOld'        => $priceOld,
+                'discountPercent' => $discountPercent,
+                'claimedPercent'  => $p->claimed_percent,
+                'quantityLeft'    => (int) $p->stock_quantity,
+            ];
+        })
+        ->sortByDesc('discountPercent')   // sort in PHP since effective_price isn't a DB column
+        ->take(8)                          // up to 8, not 4
         ->values()
-        ->all() :  [];
+        ->all();
 
-        $dealsMeta = [
-            'badgeText'               => $clearancePromo?->badge_label ?? 'Limited Time',
-            'title'                   => 'Clearance Deals — While Stock Lasts',
-            'subtitle'                => "Prices this low won't be around long. Grab them before the timer runs out.",
-            'countdownDurationSeconds' => $clearancePromo?->ends_at
-                ? max(0, now()->diffInSeconds($clearancePromo->ends_at, false))
-                : 0,
-            'viewAllHref'             => '/shop/products/clearance',
+    if (! empty($deals)) {
+        $dealsCampaign = [
+            'badge'       => $clearancePromo->badge_label ?? 'Clearance Sale',
+            'title'       => 'Clearance Deals — While Stock Lasts',
+            'description' => "Prices this low won't be around long. Grab them before the timer runs out.",
+            'endsAt'      => $clearancePromo->ends_at?->toIso8601String()
+                ?? now()->addDays(7)->toIso8601String(),
+            'ctaLabel'    => 'View All Clearance Deals',
+            'ctaHref'     => '/shop?promotion=clearance',
         ];
+    }
+}
+
+    // $deals = $clearancePromo
+    // ? Products::query()
+    //      ->visible()
+    //      ->onClearance()
+    //      ->with(['brand:id,name', 'primaryImage'])
+    //      ->orderByRaw('(compare_at_price - price) / compare_at_price DESC')
+    //      ->limit(4)
+    //      ->get()
+
+    //      ->map(fn (Products $p) => [
+    //          'id'              => (string) $p->id,
+    //         'brand'           => $p->brand?->name ?? 'Unknown',
+    //         'name'            => $p->name,
+    //         'image'           => $p->primaryImage->first()?->url,
+    //         'discountPercent' => $p->discount_percent ?? 0,
+    //         'priceNow'        => (float) $p->effective_price,
+    //         'priceOld'        => $p->compare_at_price !== null ? (float) $p->compare_at_price : 0,
+    //         'claimedPercent'  => $p->claimed_percent,
+    //         'quantityLeft'    => (int) $p->stock_quantity,
+    //      ]) 
+
+    //     ->values()
+    //     ->all() :  [];
+
+    //     $dealsMeta = [
+    //         'badgeText'               => $clearancePromo?->badge_label ?? 'Limited Time',
+    //         'title'                   => 'Clearance Deals — While Stock Lasts',
+    //         'subtitle'                => "Prices this low won't be around long. Grab them before the timer runs out.",
+    //         'countdownDurationSeconds' => $clearancePromo?->ends_at
+    //             ? max(0, now()->diffInSeconds($clearancePromo->ends_at, false))
+    //             : 0,
+    //         'viewAllHref'             => '/shop/products/clearance',
+    //     ];
+
+        $heroProducts = Products::query()
+            ->visible()
+            ->where(function ($q) {
+                $q->whereHas('promotions', fn ($p) => $p->live())
+                ->orWhere('type', 'bundle')
+                ->orWhere('is_featured', true)
+                ->orWhere('is_best_seller', true);
+            })
+            ->with(['primaryImage', 'brand:id,name', 'category:id,name', 'promotions'])
+            ->orderByRaw('is_featured DESC, is_best_seller DESC, created_at DESC')
+            ->limit(6)
+            ->get()
+            ->map(fn (Products $p) => $this->mapHeroProduct($p))
+            ->values()
+            ->all();
 
         return Inertia::render('storefront/home', [
             'shopCategories' => $shopCategories,
@@ -153,7 +219,8 @@ class HomeController extends Controller
             'brands' => $brands,
             'useCases' => $useCases,
             'deals'     => $deals,
-            'dealsMeta' => $dealsMeta,
+            'dealsCampaign'  => $dealsCampaign,
+            'heroProducts' => $heroProducts,
         ]);
     }
 
@@ -189,6 +256,48 @@ class HomeController extends Controller
             'specs'       => [],              // hook this to attributes later if you want
             'rating'      => null,            // no reviews table yet — null = hide row
             'reviewCount' => null,
+        ];
+    }
+
+    protected function mapHeroProduct(Products $p): array
+    {
+        // $p->active_promotion uses the already-loaded `promotions` relation
+        $promo         = $p->active_promotion;
+        $promoKind     = $promo?->kind;
+        $promoLabel    = $promo?->display_badge_label;
+        $discountPct   = $p->discount_percent;
+        $isBundle      = $p->type === 'bundle';
+
+        // Derive the eyebrow tag for the slide
+        $eyebrow = match (true) {
+            $isBundle                       => 'Bundle Deal',
+            $promoKind === 'flash_sale'     => 'Flash Sale',
+            $promoKind === 'clearance'      => 'Clearance Sale',
+            $promoKind === 'seasonal'       => 'Seasonal Sale',
+            $promoKind === 'discount'       => 'On Sale',
+            (bool) $p->is_best_seller       => 'Best Seller',
+            default                         => 'Featured',
+        };
+
+        return [
+            'id'              => (string) $p->id,
+            'slug'            => $p->slug,
+            'name'            => $p->name,
+            'brand'           => $p->brand?->name ?? 'Unknown',
+            'category'        => $p->category?->name ?? '',
+            'image'           => $p->primaryImage->first()?->url,
+            'price'           => (float) $p->effective_price,
+            'oldPrice'        => $p->compare_at_price !== null ? (float) $p->compare_at_price : null,
+            'currency'        => 'KES',
+            'inStock'         => $p->is_in_stock,
+            'stockCount'      => (int) $p->stock_quantity,
+            'bestSeller'      => (bool) $p->is_best_seller,
+            'badge'           => $p->badge,
+            'discountPercent' => $discountPct,
+            'promotionKind'   => $promoKind,
+            'promotionLabel'  => $promoLabel,
+            'isBundle'        => $isBundle,
+            'eyebrow'         => $eyebrow,
         ];
     }
 }

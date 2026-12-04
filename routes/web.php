@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Storefront\HomeController;
 use App\Http\Controllers\Api\Storefront\ProductController as StorefrontProductController;
 use App\Http\Controllers\Api\Storefront\UseCaseController as StorefrontUseCaseController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
@@ -108,6 +109,7 @@ Route::post('newsletter/subscribe', [NewsletterController::class, 'store'])
     Route::get('products/clearance', [StorefrontProductController::class, 'onClearance'])->name('products.clearance');
     Route::get('products/best-deals', [StorefrontProductController::class, 'bestDeals'])->name('products.best-deals');
     Route::get('products/new-arrivals', [StorefrontProductController::class, 'newArrivals'])->name('products.new-arrivals');
+    Route::get('products/search', [StorefrontProductController::class, 'search'])->name('products.search');
     Route::get('products/{product:slug}', [StorefrontProductController::class, 'show'])->name('products.show');
 
     Route::get('shop-by/{slug}/{path?}', [StorefrontUseCaseController::class, 'show'])

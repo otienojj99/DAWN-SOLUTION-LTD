@@ -4,6 +4,8 @@ import { WishlistButton } from './WishlistButton';
 import { CartButton } from './CartButton';
 import { AccountMenu } from './AccountMenu';
 import { MobileMenuTrigger } from './MobileMenuTrigger';
+import { search as searchProductsRoute } from '@/routes/shop/products';
+import type { SearchFn, SearchProduct } from '@/hooks/useProductSearch';
 
 
 interface MainHeaderProps {
@@ -14,6 +16,18 @@ interface MainHeaderProps {
     onSearch?: (query: string) => void;
     onOpenMobileMenu: () => void;
 }
+
+const search : SearchFn = async (q) => {
+    const res = await fetch(searchProductsRoute.url({ query: { q, limit: 8 } }), {
+        headers: { 'Accept': 'application/json' },
+    });
+    if (!res.ok) {
+        throw new Error('Product search request failed.');
+    }
+
+    const json: { data: SearchProduct[]; meta: { total: number } } = await res.json();
+    return { items: json.data, total: json.meta.total };
+};
 
 /**
  * The second tier of the header: logo, search, and the account/wishlist/cart
@@ -35,7 +49,7 @@ export function MainHeader({
                 <Logo src={logoSrc} />
 
                 <div className="hidden flex-1 md:block md:max-w-[640px]">
-                    <SearchBar onSearch={onSearch} />
+                    <SearchBar onSearch={onSearch} search={search} />
                 </div>
 
                 <div className="ml-auto flex items-center md:ml-0 md:gap-1">
@@ -48,7 +62,7 @@ export function MainHeader({
             {/* Search drops to its own full-width row on mobile rather than
                shrinking to uselessness in the top row. */}
             <div className="border-t border-[#E4E7EC] px-4 py-2.5 md:hidden">
-                <SearchBar onSearch={onSearch} />
+                <SearchBar onSearch={onSearch} search={search} />
             </div>
         </div>
     );

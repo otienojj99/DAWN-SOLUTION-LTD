@@ -1,5 +1,6 @@
 import { Briefcase, Cpu, MapPin, Network, Server, Wrench } from 'lucide-react';
 import type { Service } from '@/types/service';
+import { whatsappUrl } from '@/lib/whatsapp';
 
 /**
  * The services highlighted on the shop page. The full list (data-centre
@@ -13,7 +14,7 @@ export const services: Service[] = [
         description: 'Fast diagnosis and repair for laptops, desktops and printers, with genuine parts and a warranty on the work.',
         icon: Wrench,
         highlights: ['Genuine parts', 'Warranty on repairs'],
-        href: '/services/computer-repair',
+        href: '#',
     },
     {
         id: 'upgrades',
@@ -21,7 +22,7 @@ export const services: Service[] = [
         description: 'More memory, faster SSDs and a clean install can make an old machine feel new, at a fraction of the cost of replacing it.',
         icon: Cpu,
         highlights: ['RAM & SSD upgrades', 'Data kept safe'],
-        href: '/services/upgrades',
+        href: '#',
     },
     {
         id: 'onsite',
@@ -29,7 +30,7 @@ export const services: Service[] = [
         description: 'Our technicians come to your office, school or site and fix machines where they stand, so your team keeps working.',
         icon: MapPin,
         highlights: ['We come to you', 'Same-day for urgent faults'],
-        href: '/services/onsite-support',
+        href: '#',
     },
     {
         id: 'consulting',
@@ -37,7 +38,7 @@ export const services: Service[] = [
         description: 'Not sure which machines your team needs? Get a recommendation, an onsite demo and instalment options before you commit.',
         icon: Briefcase,
         highlights: ['Free recommendation', 'Onsite demos', 'Instalment plans'],
-        href: '/services/business-consulting',
+        href: '#',
     },
     {
         id: 'servers',
@@ -45,7 +46,7 @@ export const services: Service[] = [
         description: 'Server installation, racking, configuration and backup, built for uptime and sized for where your business is going.',
         icon: Server,
         highlights: ['Install & configure', 'Backup & recovery'],
-        href: '/services/server-installation',
+        href: '#',
     },
     {
         id: 'networks',
@@ -53,7 +54,7 @@ export const services: Service[] = [
         description: 'Structured cabling, switching, Wi-Fi and site-to-site links, designed, installed and documented by certified engineers.',
         icon: Network,
         highlights: ['Office LAN', 'Branch WAN links'],
-        href: '/services/networking',
+        href: '#',
     },
 ];
 
@@ -62,7 +63,7 @@ export const servicesIntro = {
     title: 'IT services that keep your business running',
     description: 'Buy the machine, then let our engineers repair, upgrade, install and support it, in the workshop or at your site.',
     allServicesLabel: 'View all services',
-    allServicesHref: '/services',
+    allServicesHref: '#',
 };
 
 /** The "not sure what to buy?" journey shown on the consulting call-to-action. */
@@ -71,6 +72,6 @@ export const consultingSteps = ['Tell us what your team does', 'We recommend the
 export const consultingCta = {
     title: 'Not sure which machines your team needs?',
     description: 'Book a free consultation. We recommend, demo onsite and arrange instalments, with no obligation to buy.',
-    primaryLabel: 'Book a free consultation',
-    primaryHref: '/services/business-consulting',
+    primaryLabel: 'Book via WhatsApp',
+    primaryHref: whatsappUrl('Hello Dawn Solution, I would like to book a free consultation.'),
 };

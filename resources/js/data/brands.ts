@@ -5,7 +5,7 @@ export const brandSection = {
     title: 'Trusted Global Brands',
     description: "We stock genuine products from the world's leading technology manufacturers",
     allBrandsLabel: 'Browse all brands',
-    allBrandsHref: '/brands',
+    allBrandsHref: '#',
 };
 
 /**
@@ -28,7 +28,7 @@ function brand(name: string, id: string = name.toLowerCase().replace(/[^a-z0-9]+
         id,
         name,
         logo: `${BRAND_LOGO_DIR}/${id}.${BRAND_LOGO_EXT}`,
-        href: `/shop/brand/${id}`,
+        href: `/brands/${id}`,
     };
 }
 

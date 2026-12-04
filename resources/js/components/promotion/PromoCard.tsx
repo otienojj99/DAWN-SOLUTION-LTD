@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/chat/WhatsAppIcon';
 import type { PromoOffer } from '@/types/promo';
 
 interface PromoCardProps {
@@ -12,6 +13,7 @@ interface PromoCardProps {
  */
 export function PromoCard({ offer }: PromoCardProps) {
     const featured = offer.size === 'featured';
+    const isWhatsAppLink = offer.href.startsWith('https://wa.me/');
 
     const placement = featured ? 'sm:col-span-2 lg:col-span-1 lg:col-start-1 lg:row-span-2 lg:row-start-1' : '';
     const height = featured ? 'h-[300px] sm:h-[360px] lg:h-auto' : 'h-[220px] lg:h-auto';
@@ -24,6 +26,8 @@ export function PromoCard({ offer }: PromoCardProps) {
     return (
         <a
             href={offer.href}
+            target={isWhatsAppLink ? '_blank' : undefined}
+            rel={isWhatsAppLink ? 'noopener noreferrer' : undefined}
             className={`group relative isolate flex items-end overflow-hidden rounded-2xl bg-[#315f7c] shadow-[0_8px_24px_rgba(21,43,77,0.12)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(21,43,77,0.22)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#325A96] ${placement} ${height}`}
         >
             {offer.image ? (
@@ -55,10 +59,17 @@ export function PromoCard({ offer }: PromoCardProps) {
 
                 <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#FAB40A] transition-colors duration-150 group-hover:text-white">
                     {offer.ctaLabel}
-                    <ArrowRight
-                        className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transition-none"
-                        aria-hidden="true"
-                    />
+                    {isWhatsAppLink ? (
+                        <>
+                            <WhatsAppIcon className="h-3.5 w-3.5" />
+                            <span className="sr-only">(opens in a new tab)</span>
+                        </>
+                    ) : (
+                        <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transition-none"
+                            aria-hidden="true"
+                        />
+                    )}
                 </span>
             </div>
         </a>

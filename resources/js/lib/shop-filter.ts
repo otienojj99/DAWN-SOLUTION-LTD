@@ -10,6 +10,7 @@ import { inCategory } from './shop-category';
  */
 
 export const EMPTY_QUERY: ShopQuery = {
+    q: '',
     brands: [],
     attrs: {},
     inStock: false,
@@ -22,6 +23,16 @@ export const EMPTY_QUERY: ShopQuery = {
 type Skip = { brands?: boolean; attr?: string; rating?: boolean };
 
 export function matches(product: ShopProduct, query: ShopQuery, skip: Skip = {}): boolean {
+    const term = query.q.trim().toLowerCase();
+    if (
+        term &&
+        ![product.name, product.brand, product.sku ?? ''].some((value) =>
+            value.toLowerCase().includes(term),
+        )
+    ) {
+        return false;
+    }
+
     if (!skip.brands && query.brands.length && !query.brands.includes(product.brand)) return false;
 
     for (const [key, values] of Object.entries(query.attrs)) {
@@ -174,6 +185,7 @@ export function activeFilterCount(query: ShopQuery): number {
     return (
         query.brands.length +
         Object.values(query.attrs).reduce((sum, values) => sum + values.length, 0) +
+        (query.q ? 1 : 0) +
         (query.minPrice !== undefined || query.maxPrice !== undefined ? 1 : 0) +
         (query.inStock ? 1 : 0) +
         (query.onSale ? 1 : 0) +

@@ -28,10 +28,10 @@ function editorialSlug(slug: string): string {
 }
 
 /**
- * A collection landing page such as /business: hero, reasons to buy, then
+ * A collection landing page such as /shop/shop-by/for-business: hero, reasons to buy, then
  * the normal shop list (filters, sort, pagination, category sidebar) showing
  * only the products labelled for this audience, then a call to action.
- * Category and filter URLs stay under the page (/business/laptops?brand[]=Dell).
+ * Category and filter URLs stay under the use-case page route.
  */
 export function UseCasePage({ slug,
     categoryPath = [],

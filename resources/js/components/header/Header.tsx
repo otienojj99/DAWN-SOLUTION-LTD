@@ -8,6 +8,7 @@ import { MobileNavigation } from './MobileNavigation';
 // import { categories } from '@/data/categories';
 import { announcements } from '@/data/announcements';
 import { toNavCategories } from '@/types/adapters';
+import { SearchFn } from '@/hooks/useProductSearch';
 
 export interface HeaderProps {
     logoSrc?: string;
@@ -25,6 +26,9 @@ interface CategoryProp {
     href: string;
     children?: CategoryProp[];
 }
+
+
+
 
 /**
  * Top-level header composer. This file intentionally contains almost no
