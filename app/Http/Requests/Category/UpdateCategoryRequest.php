@@ -45,6 +45,21 @@ class UpdateCategoryRequest extends FormRequest
             $payload['is_active'] = filter_var($this->input('is_active'), FILTER_VALIDATE_BOOLEAN);
         }
 
+        if ($this->has('show_in_nav')) {
+            $payload['show_in_nav'] = filter_var($this->input('show_in_nav'), FILTER_VALIDATE_BOOLEAN);
+        }
+        if ($this->has('is_featured')) {
+            $payload['is_featured'] = filter_var($this->input('is_featured'), FILTER_VALIDATE_BOOLEAN);
+            
+        }
+
+        if ($this->has('remove_image')) {
+          $payload['remove_image'] = filter_var($this->input('remove_image'), FILTER_VALIDATE_BOOLEAN);
+        }
+        if ($this->has('remove_banner')) {
+            $payload['remove_banner'] = filter_var($this->input('remove_banner'), FILTER_VALIDATE_BOOLEAN);
+        }
+
         if (! empty($payload)) {
             $this->merge($payload);
         }
@@ -76,6 +91,14 @@ class UpdateCategoryRequest extends FormRequest
             'sort_order' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:65535'],
 
             'is_active'  => ['sometimes', 'boolean'],
+            'show_in_nav'  => ['sometimes', 'boolean'],
+            'is_featured'  => ['sometimes', 'boolean'],
+            'description'  => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'image_alt'    => ['sometimes', 'nullable', 'string', 'max:200'],
+            'image'        => ['sometimes', 'nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'banner_image' => ['sometimes', 'nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'remove_image' => ['sometimes', 'boolean'],
+            'remove_banner'=> ['sometimes', 'boolean'],
         ];
     }
 
@@ -88,6 +111,12 @@ class UpdateCategoryRequest extends FormRequest
             'slug.regex'        => 'Slug may only contain lowercase letters, numbers, and hyphens.',
             'parent_id.exists'  => 'The selected parent category does not exist.',
             'sort_order.integer'=> 'Sort order must be a whole number.',
+            'description'   => ['sometimes', 'nullable', 'string'],
+            'show_in_nav'   => ['sometimes', 'boolean'],
+            'is_featured'   => ['sometimes', 'boolean'],
+            'image_alt'     => ['sometimes', 'nullable', 'string', 'max:200'],
+            'image'         => ['sometimes', 'nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'banner_image'  => ['sometimes', 'nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ];
     }
 

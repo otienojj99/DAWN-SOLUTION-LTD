@@ -32,6 +32,11 @@ class StoreCategoryRequest extends FormRequest
             'is_active'  => $this->has('is_active')
                 ? filter_var($this->input('is_active'), FILTER_VALIDATE_BOOLEAN)
                 : true,
+
+            'show_in_nav'  => $this->has('show_in_nav')  ? filter_var($this->input('show_in_nav'), FILTER_VALIDATE_BOOLEAN)  : true,
+
+            'is_featured'  => $this->has('is_featured')  ? filter_var($this->input('is_featured'), FILTER_VALIDATE_BOOLEAN)  : false,
+
         ]);
     }
 
@@ -54,6 +59,14 @@ class StoreCategoryRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
 
             'is_active'  => ['nullable', 'boolean'],
+            'show_in_nav'  => ['sometimes', 'boolean'],
+            'is_featured'  => ['sometimes', 'boolean'],
+            'description'  => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'image_alt'    => ['sometimes', 'nullable', 'string', 'max:200'],
+            'image'        => ['sometimes', 'nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'banner_image' => ['sometimes', 'nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'remove_image' => ['sometimes', 'boolean'],
+            'remove_banner'=> ['sometimes', 'boolean'],
         ];
     }
 
@@ -67,6 +80,12 @@ class StoreCategoryRequest extends FormRequest
             'slug.unique'        => 'This slug is already taken.',
             'parent_id.exists'   => 'The selected parent category does not exist.',
             'sort_order.integer' => 'Sort order must be a whole number.',
+            'description'   => ['sometimes', 'nullable', 'string'],
+            'show_in_nav'   => ['sometimes', 'boolean'],
+            'is_featured'   => ['sometimes', 'boolean'],
+            'image_alt'     => ['sometimes', 'nullable', 'string', 'max:200'],
+            'image'        => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'banner_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
         ];
     }
 

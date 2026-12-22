@@ -77,10 +77,10 @@ function NavItem({ item, currentPath, collapsed, onNavigate }: { item: AdminNavI
                         const on = isActive(currentPath, child.href);
                         return (
                             <li key={child.href}>
-                                <a href={admin(child.href)} onClick={onNavigate} aria-current={on ? 'page' : undefined} className={`flex items-center gap-2 rounded-md px-3 py-2 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FAB40A] ${on ? 'font-bold text-[#FAB40A]' : 'text-white/65 hover:text-white'}`}>
+                                <Link href={admin(child.href)} onClick={onNavigate} aria-current={on ? 'page' : undefined} className={`flex items-center gap-2 rounded-md px-3 py-2 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FAB40A] ${on ? 'font-bold text-[#FAB40A]' : 'text-white/65 hover:text-white'}`}>
                                     <span className="truncate">{child.label}</span>
                                     {child.badge ? <Badge n={child.badge} /> : null}
-                                </a>
+                                </Link>
                             </li>
                         );
                     })}

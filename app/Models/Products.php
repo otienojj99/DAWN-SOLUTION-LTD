@@ -26,6 +26,7 @@ class Products extends Model
         'is_active', 'is_featured', 'published_at',
         'meta_title', 'meta_description',
         'is_best_seller', 'initial_stock_quantity',
+        'warranty_info', 'admin_notes'
     ];
 
     protected $casts = [
@@ -46,6 +47,8 @@ class Products extends Model
         'published_at'      => 'datetime',
         'is_best_seller' => 'boolean',
         'initial_stock_quantity' => 'integer',
+        'warranty_info' => 'string',
+        'admin_notes' => 'string',
     ];
 
     protected $attributes = [

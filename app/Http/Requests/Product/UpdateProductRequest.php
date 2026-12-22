@@ -22,7 +22,7 @@ class UpdateProductRequest extends FormRequest
             $payload['slug'] = Str::slug($this->input('slug'));
         }
 
-        foreach (['is_active', 'is_featured', 'track_inventory', 'allow_backorder'] as $flag) {
+        foreach (['is_active', 'is_featured', 'track_inventory', 'allow_backorder', 'is_best_seller'] as $flag) {
             if ($this->has($flag)) {
                 $payload[$flag] = filter_var($this->input($flag), FILTER_VALIDATE_BOOLEAN);
             }
@@ -83,8 +83,8 @@ class UpdateProductRequest extends FormRequest
             'meta_description'  => ['sometimes', 'nullable', 'string', 'max:300'],
 
             'images'                    => ['sometimes', 'array'],
-            'images.*.path'             => ['required_with:images', 'string', 'max:500'],
-            'images.*.alt_text'         => ['nullable', 'string', 'max:200'],
+            'images.*.file'             => ['required_with:images', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+            'images.*.alt'              => ['nullable', 'string', 'max:200'],
             'images.*.is_primary'       => ['nullable', 'boolean'],
             'images.*.sort_order'       => ['nullable', 'integer', 'min:0'],
 
@@ -113,6 +113,10 @@ class UpdateProductRequest extends FormRequest
             'bundle_items.*.variant_id'             => ['nullable', 'integer', 'exists:product_variants,id'],
             'bundle_items.*.quantity'               => ['nullable', 'integer', 'min:1'],
             'bundle_items.*.sort_order'             => ['nullable', 'integer', 'min:0'],
+
+            'warranty_info'     => ['nullable', 'string', 'max:100'],
+            'is_best_seller'    => ['nullable', 'boolean'],
+            'admin_notes'       => ['nullable', 'string', 'max:500'],
         ];
     }
 }

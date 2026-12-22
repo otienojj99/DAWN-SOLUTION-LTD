@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
+use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\Storefront\BrandController as StorefrontBrandController;
 use App\Http\Controllers\Api\Storefront\CategoryController as StorefrontCategoryController;
 use App\Http\Controllers\Api\Storefront\CategoryDealsController;
@@ -48,8 +50,20 @@ Route::prefix(config('admin.path'))->name('admin.')->group(function () {
 
     // Protected panel
     Route::middleware(['auth', 'admin'])->group(function () {
+        Route::get('', [AdminDashboardController::class, 'index'])->name('home');
         Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-        // Add your admin resources here (products, categories, orders...)
+        Route::get('products', fn () => Inertia::render('admin/products/index'))->name('products.index');
+        Route::get('products/create', [AdminProductController::class, 'create'])->name('products.create');
+        Route::post('products', [AdminProductController::class, 'store'])->name('products.store');
+        Route::get('products/search', [AdminProductController::class, 'search'])->name('products.search');
+        Route::get('categories', fn () => Inertia::render('admin/categories/index'))->name('categories.index');
+        Route::get('categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');
+        Route::post('categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::get('categories/{category:id}/edit', [AdminCategoryController::class, 'edit'])->name('categories.edit');
+        Route::put('categories/{category:id}', [AdminCategoryController::class, 'update'])->name('categories.update');
+
+        Route::get('brands', fn () => Inertia::render('admin/brands/index'))->name('brands.index');
+        Route::get('brands/create', fn () => Inertia::render('admin/products/BrandCreate'))->name('brands.create');
     });
 });
 

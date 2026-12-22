@@ -87,6 +87,12 @@ class CategoryResource extends JsonResource{
         'children'      => self::collection($this->whenLoaded('children')),
         'created_at'    => $this->created_at?->toIso8601String(),
         'updated_at'    => $this->updated_at?->toIso8601String(),
+        'image_url'         => $this->image_url,
+        'banner_image_url'  => $this->banner_image_url,
+        'image_alt'         => $this->image_alt,
+        'description'       => $this->description,
+        'show_in_nav'       => (bool) $this->show_in_nav,
+        'is_featured'       => (bool) $this->is_featured,
     ];
 }
 

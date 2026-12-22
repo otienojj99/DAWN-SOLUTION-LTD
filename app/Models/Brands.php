@@ -11,12 +11,15 @@ class Brands extends Model
 {
     protected $fillable = [
         'name', 'slug', 'logo_path', 'website',
-        'description', 'sort_order', 'is_active','tagline',
+        'description', 'sort_order', 'is_active','tagline','country', 'is_featured', 'banner_image_path'
     ];
 
     protected $casts = [
         'is_active'  => 'boolean',
         'sort_order' => 'integer',
+        'is_featured' => 'boolean',
+        'banner_image_path' => 'string',
+        
     ];
 
     public function products(): HasMany
